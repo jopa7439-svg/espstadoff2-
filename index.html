@@ -207,23 +207,6 @@ h1{
   color:#a01343;display:flex;align-items:center;gap:6px}
 .fav-chip span{cursor:pointer;font-weight:800}
 
-/* ---------- ГАЛЕРЕЯ ---------- */
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;margin-top:8px}
-.polaroid{background:#fff;padding:10px 10px 30px;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.18);
-  transform:rotate(var(--rot,-2deg));transition:transform .3s,box-shadow .3s;cursor:pointer;animation:cardIn .6s ease}
-.polaroid:hover{transform:rotate(0) scale(1.04);box-shadow:0 16px 34px rgba(255,60,120,.4);z-index:2}
-.polaroid .ph{width:100%;aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;
-  font-size:46px;background:linear-gradient(135deg,var(--g1,#ffd3e0),var(--g2,#c8b6ff))}
-.polaroid .cap{font-size:12px;color:#7a4a5e;margin-top:8px;text-align:center;font-weight:600}
-/* лайтбокс */
-.lightbox{display:none;position:fixed;inset:0;z-index:600;background:rgba(40,8,30,.8);
-  backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;animation:fadeIn .3s}
-.lightbox.active{display:flex}
-.lightbox .frame{background:#fff;padding:16px 16px 40px;border-radius:10px;max-width:340px;width:90%;
-  text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:cardIn .5s ease}
-.lightbox .frame .ph{width:100%;aspect-ratio:1;border-radius:6px;display:flex;align-items:center;
-  justify-content:center;font-size:90px;background:linear-gradient(135deg,var(--g1,#ffd3e0),var(--g2,#c8b6ff))}
-.lightbox .frame .cap{font-size:14px;color:#7a4a5e;margin-top:14px;font-weight:700}
 
 /* ---------- ИГРЫ ---------- */
 .game-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
@@ -523,16 +506,6 @@ h1{
     </div>
   </section>
 
-  <!-- 4. ГАЛЕРЕЯ -->
-  <section class="screen" id="screen-gallery">
-    <div class="panel">
-      <div class="section-title">📸 Наши моменты</div>
-      <div class="section-sub">нажми на фото, чтобы открыть покрупнее</div>
-      <div class="gallery" id="gallery"></div>
-      <p class="muted">Хочешь свои фото? Замени эмодзи и подписи в <span class="kbd">CONFIG.gallery</span> и вставь ссылки на картинки.</p>
-    </div>
-  </section>
-
   <!-- 5. ИГРЫ -->
   <section class="screen" id="screen-games">
     <div class="panel">
@@ -725,7 +698,6 @@ h1{
   <button class="active" data-target="screen-home" onclick="App.go('screen-home')">🏠<span class="lbl">Главная</span></button>
   <button data-target="screen-compliments" onclick="App.go('screen-compliments')">💬<span class="lbl">Комплименты</span></button>
   <button data-target="screen-reasons" onclick="App.go('screen-reasons')">✨<span class="lbl">Причины</span></button>
-  <button data-target="screen-gallery" onclick="App.go('screen-gallery')">📸<span class="lbl">Галерея</span></button>
   <button data-target="screen-games" onclick="App.go('screen-games')">🎮<span class="lbl">Игры</span></button>
   <button data-target="screen-letter" onclick="App.go('screen-letter')">💌<span class="lbl">Письмо</span></button>
   <button data-target="screen-story" onclick="App.go('screen-story')">📖<span class="lbl">История</span></button>
@@ -750,15 +722,6 @@ h1{
     <h2>💌 Моё письмо тебе</h2>
     <div id="letterBody"></div>
     <div class="sign" id="letterSign"></div>
-  </div>
-</div>
-
-<!-- ЛАЙТБОКС ГАЛЕРЕИ -->
-<div class="lightbox" id="lightbox">
-  <div class="frame" onclick="event.stopPropagation()">
-    <div class="ph" id="lbPh">💞</div>
-    <div class="cap" id="lbCap"></div>
-    <button class="closeX" onclick="App.closeLightbox()" style="position:absolute;top:8px;right:10px">✕</button>
   </div>
 </div>
 
@@ -924,22 +887,6 @@ const CONFIG = {
     "Твоя красота — в том, как ты относишься к людям 🌷",
     "Ты — моя самая тёплая мысль на ночь 🌙",
     "С тобой я не один, даже когда далеко 💌"
-  ],
-
-  /* галерея (эмодзи-плейсхолдеры; замени на свои фото) */
-  gallery: [
-    {emoji:"🌅", cap:"Наше утро", g1:"#ffd3e0", g2:"#ffb6c1"},
-    {emoji:"🍜", cap:"Завтрак в обнимку", g1:"#c8b6ff", g2:"#ffd3e0"},
-    {emoji:"🎡", cap:"Наше первое колесо", g1:"#a0e7ff", g2:"#ffd3e0"},
-    {emoji:"🌃", cap:"Прогулка ночью", g1:"#b8c0ff", g2:"#ffc6ff"},
-    {emoji:"☕", cap:"Кофе и ты", g1:"#ffe0b5", g2:"#ffb6c1"},
-    {emoji:"💃", cap:"Танцы на кухне", g1:"#ffd3e0", g2:"#c8b6ff"},
-    {emoji:"🌸", cap:"Ты весной", g1:"#ffd3e0", g2:"#ffc6ff"},
-    {emoji:"🍿", cap:"Кино вечер", g1:"#c8b6ff", g2:"#a0e7ff"},
-    {emoji:"🏖️", cap:"Лето и мы", g1:"#a0e7ff", g2:"#ffd3e0"},
-    {emoji:"🎁", cap:"Подарок тебе", g1:"#ffe0b5", g2:"#ffb6c1"},
-    {emoji:"🌙", cap:"Ночные разговоры", g1:"#b8c0ff", g2:"#c8b6ff"},
-    {emoji:"💞", cap:"Просто мы", g1:"#ffd3e0", g2:"#ff9eb5"}
   ],
 
   /* наша история (таймлайн) */
@@ -1389,7 +1336,6 @@ const App = (()=>{
     $(id).classList.add('active');
     document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active', b.dataset.target===id));
     Sound.sfx('click');
-    if(id==='screen-gallery') buildGallery();
     if(id==='screen-story') buildStory();
     if(id==='screen-reasons') buildReasons();
     if(id==='screen-settings') syncSettings();
@@ -1455,24 +1401,6 @@ const App = (()=>{
       Sound.win&&Music.start();
     } else { wrap.style.display='none'; wrap.innerHTML=''; }
   }
-
-  /* ---------- галерея ---------- */
-  function buildGallery(){
-    const g=$('gallery'); if(g.dataset.built) return; g.dataset.built='1';
-    g.innerHTML=CONFIG.gallery.map((it,i)=>{
-      const rot=(i%2?1:-1)*(1+Math.random()*2);
-      return `<div class="polaroid" style="--rot:${rot}deg;--g1:${it.g1};--g2:${it.g2}" onclick="App.openLightbox(${i})">
-        <div class="ph">${it.emoji}</div><div class="cap">${it.cap}</div></div>`;
-    }).join('');
-  }
-  function openLightbox(i){
-    const it=CONFIG.gallery[i];
-    $('lbPh').textContent=it.emoji;
-    $('lbPh').style.setProperty('--g1',it.g1); $('lbPh').style.setProperty('--g2',it.g2);
-    $('lbCap').textContent=it.cap;
-    $('lightbox').classList.add('active'); Sound.pop(1.2);
-  }
-  function closeLightbox(){ $('lightbox').classList.remove('active'); }
 
   /* ---------- письмо ---------- */
   function openLetter(){ Sound.ensure(); Sound.chime([523,659,784]); $('letterOverlay').classList.add('active'); }
@@ -1735,7 +1663,7 @@ const App = (()=>{
     addEventListener('pointerdown',()=>Sound.ensure(),{once:true});
     // клик по фону — сердечки
     document.body.addEventListener('click',(e)=>{
-      if(e.target.closest('.card,.panel,.dock,.player,.btn,.mem-card,.polaroid,.fortune-orb,.game-heart')) return;
+      if(e.target.closest('.card,.panel,.dock,.player,.btn,.mem-card,.fortune-orb,.game-heart')) return;
       FX.hearts(e.clientX,e.clientY,6);
     });
     // пасхалка: конами-код
@@ -1745,7 +1673,6 @@ const App = (()=>{
         Sound.win(); toast('🌟 Секрет открыт! Ты волшебница 💖'); } });
     // клик вне оверлеев — закрывать
     $('letterOverlay').addEventListener('click',e=>{ if(e.target.id==='letterOverlay') closeLetter(); });
-    $('lightbox').addEventListener('click',e=>{ if(e.target.id==='lightbox') closeLightbox(); });
     overlay.addEventListener('click',e=>{ if(e.target===overlay) closeGame(); });
     buildWheel(); renderWishes(); quote(0); startWords();
     updateTimers(); setInterval(updateTimers,30000);
@@ -1895,7 +1822,7 @@ const App = (()=>{
   return {
     go, compliment, favCompliment, delFav, joke,
     showReason:randomReason, randomReason, toggleAllReasons,
-    buildReasons, openLightbox, closeLightbox,
+    buildReasons,
     openLetter, closeLetter, fortune, hug,
     toggleSoundSwitch, toggleGameSound, toggleMotion, toggleVoice, toggleTrail,
     syncSettings, resetProgress,
