@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ff5e8a">
+<title>Для тебя ❤️</title>
+<style>
+/* =====================================================================
+   МАГИЧЕСКАЯ СТРАНИЧКА-СЮРПРИЗ ДЛЯ ЛЮБИМОЙ
+   --------------------------------------------------------------------
+   Один файл, без зависимостей. Всё (музыка, звуки, частицы) —
+   генерируется прямо в браузере. Все тексты и даты правятся в CONFIG
+   в самом верху скрипта.
+   ===================================================================== */
+
+/* ---------- ПЕРЕМЕННЫЕ ТЕМЫ ---------- */
+:root{
+  --pink:#ff5e8a;
+  --pink-deep:#ff2d6a;
+  --rose:#ff9eb5;
+  --lilac:#c89bff;
+  --gold:#ffd479;
+  --mint:#7ee8c9;
+  --ink:#5a2540;
+  --ink-soft:#8a4a68;
+  --card:rgba(255,255,255,.82);
+  --card-solid:rgba(255,255,255,.95);
+  --shadow:0 24px 70px rgba(255,60,120,.30);
+  --radius:30px;
+  --ease:cubic-bezier(.2,.9,.25,1.2);
+}
+
+/* ---------- СБРОС ---------- */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{
+  font-family:'Segoe UI',-apple-system,Roboto,Tahoma,sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  overflow:hidden;
+  position:relative;
+  background:linear-gradient(135deg,#ff9a9e 0%,#fecfef 40%,#fad0c4 70%,#c89bff 100%);
+  background-size:320% 320%;
+  animation:bgShift 22s ease infinite;
+}
+@keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* aurora-слои */
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.55}
+.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite}
+.aurora i:nth-child(1){width:46vmax;height:46vmax;left:-8%;top:-10%;background:radial-gradient(circle,#ff7eb3,transparent 60%);animation-delay:0s}
+.aurora i:nth-child(2){width:40vmax;height:40vmax;right:-10%;top:5%;background:radial-gradient(circle,#a18cd1,transparent 60%);animation-delay:-6s}
+.aurora i:nth-child(3){width:50vmax;height:50vmax;left:20%;bottom:-20%;background:radial-gradient(circle,#ffd479,transparent 60%);animation-delay:-12s}
+.aurora i:nth-child(4){width:34vmax;height:34vmax;right:10%;bottom:-10%;background:radial-gradient(circle,#7ee8c9,transparent 60%);animation-delay:-18s}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(6%,8%) scale(1.1)}66%{transform:translate(-5%,-6%) scale(.95)}}
+
+/* холсты */
+#stars,#bokeh,#trail,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#stars{z-index:1}
+#bokeh{z-index:2}
+#trail{z-index:60}
+#fx{z-index:9999}
+
+/* плавающие эмодзи-сердечки */
+.heart-bg{position:absolute;color:rgba(255,255,255,.5);font-size:30px;
+  animation:floatUp 9s linear infinite;pointer-events:none;z-index:2;
+  filter:drop-shadow(0 2px 6px rgba(255,90,138,.3))}
+@keyframes floatUp{
+  0%{transform:translateY(105vh) rotate(0deg) scale(.8);opacity:0}
+  10%{opacity:1}90%{opacity:1}
+  100%{transform:translateY(-120px) rotate(360deg) scale(1.1);opacity:0}
+}
+
+/* ---------- ПРИЛОЖЕНИЕ / ЭКРАНЫ ---------- */
+#app{position:relative;z-index:10;height:100vh;width:100%;overflow:hidden}
+.screen{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;padding:80px 14px 110px;
+  opacity:0;visibility:hidden;transform:translateY(24px) scale(.98);
+  transition:opacity .5s var(--ease),transform .5s var(--ease),visibility .5s;
+  overflow-y:auto;
+}
+.screen.active{opacity:1;visibility:visible;transform:none}
+.screen::-webkit-scrollbar{display:none}
+
+/* ---------- НИЖНЯЯ НАВИГАЦИЯ (ДОК) ---------- */
+.dock{
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+  z-index:80;display:flex;gap:4px;padding:7px;
+  background:rgba(255,255,255,.55);backdrop-filter:blur(14px);
+  border-radius:26px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.6);
+  max-width:96vw;overflow-x:auto;scrollbar-width:none;
+}
+.dock::-webkit-scrollbar{display:none}
+.dock button{
+  flex:0 0 auto;border:none;background:transparent;cursor:pointer;
+  width:50px;height:50px;border-radius:18px;font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,background .2s;position:relative;
+}
+.dock button:hover{transform:translateY(-3px)}
+.dock button.active{background:linear-gradient(135deg,var(--pink),var(--pink-deep));box-shadow:0 8px 18px rgba(255,45,106,.45)}
+.dock button.active{filter:none}
+.dock button .lbl{
+  position:absolute;bottom:54px;left:50%;transform:translateX(-50%);
+  background:rgba(90,37,64,.92);color:#fff;font-size:11px;font-weight:700;
+  padding:4px 8px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;
+  transition:opacity .2s;
+}
+.dock button:hover .lbl,.dock button.active .lbl{opacity:1}
+
+/* ---------- КАРТОЧКИ / ОБЩЕЕ ---------- */
+.card{
+  background:var(--card);backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);
+  padding:34px 26px 26px;max-width:460px;width:94%;text-align:center;
+  box-shadow:var(--shadow);position:relative;
+  animation:cardIn 1s var(--ease);
+}
+@keyframes cardIn{from{opacity:0;transform:scale(.82) translateY(40px)}to{opacity:1;transform:none}}
+.panel{
+  background:var(--card);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);
+  padding:26px 22px;max-width:640px;width:96%;box-shadow:var(--shadow);
+}
+.avatar{
+  width:108px;height:108px;border-radius:50%;
+  background:linear-gradient(135deg,#ff6b9d,#ffa07a 55%,#ffd479);
+  display:flex;align-items:center;justify-content:center;font-size:54px;
+  margin:0 auto 16px;box-shadow:0 12px 34px rgba(255,107,157,.55);
+  cursor:pointer;transition:transform .35s var(--ease);
+  animation:pulse 2.6s infinite;user-select:none;
+}
+.avatar:hover{transform:scale(1.08) rotate(8deg)}
+@keyframes pulse{0%,100%{box-shadow:0 12px 34px rgba(255,107,157,.45)}50%{box-shadow:0 14px 50px rgba(255,107,157,.95)}}
+.wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.2s ease-in-out infinite}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}30%{transform:rotate(14deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(10deg)}}
+h1{
+  background:linear-gradient(90deg,var(--pink-deep),var(--lilac),var(--pink-deep));
+  background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-size:27px;margin-bottom:4px;line-height:1.2;animation:shine 6s linear infinite;
+}
+@keyframes shine{to{background-position:200% center}}
+.subtitle{font-size:14px;color:#a35a78;margin-bottom:14px;font-weight:600;letter-spacing:.3px}
+.compliment{
+  font-size:17px;color:#6a3550;min-height:60px;margin:14px 4px;
+  line-height:1.55;font-style:italic;font-weight:500;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--pink-deep);
+  margin-left:1px;vertical-align:-2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* таймеры */
+.timer{
+  background:linear-gradient(135deg,rgba(255,182,193,.5),rgba(200,155,255,.35));
+  border-radius:18px;padding:13px;margin:14px 0 6px;font-size:14px;color:#c9184a;
+  font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+.timer b{font-size:16px;display:block;margin-top:3px;color:#a01343}
+.timer-sub{display:block;margin-top:9px;font-size:12.5px;font-weight:600;color:#9a2c5c;opacity:.92}
+.timer-sub b{display:inline;font-size:12.5px;color:#9a2c5c}
+.countdown{margin-top:10px;font-size:13px;color:#a01343;font-weight:700}
+.countdown .cd-num{display:inline-block;min-width:30px;padding:2px 6px;margin:0 2px;
+  background:rgba(255,255,255,.6);border-radius:9px;font-size:15px;color:var(--pink-deep)}
+
+/* кнопки */
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.btn{
+  border:none;border-radius:50px;padding:13px 20px;font-size:14.5px;font-weight:700;
+  cursor:pointer;color:#fff;transition:transform .18s,box-shadow .18s,filter .18s;
+  background:linear-gradient(135deg,#ff6b9d,#ff2d6a);box-shadow:0 9px 22px rgba(255,45,106,.4);
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(255,45,106,.58)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn.secondary{background:linear-gradient(135deg,#ffa07a,#ff7f50);box-shadow:0 9px 22px rgba(255,127,80,.4)}
+.btn.secondary:hover{box-shadow:0 14px 28px rgba(255,127,80,.6)}
+.btn.game{background:linear-gradient(135deg,#a18cd1,#fbc2eb);box-shadow:0 9px 22px rgba(161,140,209,.45);color:#4a2a5e}
+.btn.gold{background:linear-gradient(135deg,#ffd479,#ff9e6d);box-shadow:0 9px 22px rgba(255,158,109,.45);color:#7a4a12}
+.btn.ghost{background:rgba(255,255,255,.55);color:var(--pink-deep);box-shadow:inset 0 0 0 1px rgba(255,94,138,.4)}
+.btn.ghost:hover{background:rgba(255,255,255,.8)}
+.btn.big{padding:16px 26px;font-size:16px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+
+/* секрет */
+.secret{display:none;margin-top:16px;padding:16px 18px;
+  background:linear-gradient(135deg,#fff0f5,#ffe4e9);border-radius:18px;
+  font-size:15px;color:#c9184a;line-height:1.65;animation:cardIn .5s ease;
+  border:1px dashed rgba(255,94,138,.5)}
+.secret b{color:var(--pink-deep)}
+
+/* карточка-причина */
+.reason-card{margin-top:14px;padding:16px 18px;border-radius:18px;display:none;
+  background:linear-gradient(135deg,#fff0f5,#ffe4e9);color:#c9184a;font-size:16px;
+  line-height:1.6;font-weight:600;border:1px solid rgba(255,94,138,.4);
+  animation:flipIn .5s ease}
+@keyframes flipIn{from{opacity:0;transform:perspective(600px) rotateX(-40deg)}to{opacity:1;transform:none}}
+
+/* избранные комплименты */
+.fav-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.fav-chip{background:rgba(255,182,193,.4);border-radius:14px;padding:6px 12px;font-size:12.5px;
+  color:#a01343;display:flex;align-items:center;gap:6px}
+.fav-chip span{cursor:pointer;font-weight:800}
+
+/* ---------- ГАЛЕРЕЯ ---------- */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;margin-top:8px}
+.polaroid{background:#fff;padding:10px 10px 30px;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.18);
+  transform:rotate(var(--rot,-2deg));transition:transform .3s,box-shadow .3s;cursor:pointer;animation:cardIn .6s ease}
+.polaroid:hover{transform:rotate(0) scale(1.04);box-shadow:0 16px 34px rgba(255,60,120,.4);z-index:2}
+.polaroid .ph{width:100%;aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-size:46px;background:linear-gradient(135deg,var(--g1,#ffd3e0),var(--g2,#c8b6ff))}
+.polaroid .cap{font-size:12px;color:#7a4a5e;margin-top:8px;text-align:center;font-weight:600}
+/* лайтбокс */
+.lightbox{display:none;position:fixed;inset:0;z-index:600;background:rgba(40,8,30,.8);
+  backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;animation:fadeIn .3s}
+.lightbox.active{display:flex}
+.lightbox .frame{background:#fff;padding:16px 16px 40px;border-radius:10px;max-width:340px;width:90%;
+  text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:cardIn .5s ease}
+.lightbox .frame .ph{width:100%;aspect-ratio:1;border-radius:6px;display:flex;align-items:center;
+  justify-content:center;font-size:90px;background:linear-gradient(135deg,var(--g1,#ffd3e0),var(--g2,#c8b6ff))}
+.lightbox .frame .cap{font-size:14px;color:#7a4a5e;margin-top:14px;font-weight:700}
+
+/* ---------- ИГРЫ ---------- */
+.game-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.game-tab{border:none;background:rgba(255,255,255,.5);border-radius:16px;padding:10px 16px;
+  font-weight:700;color:var(--ink-soft);cursor:pointer;transition:.2s;font-size:14px}
+.game-tab.active{background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:#fff;box-shadow:0 8px 18px rgba(255,45,106,.4)}
+.game-stage{display:none}
+.game-stage.active{display:block;animation:fadeIn .4s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* heart-catch */
+.game-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(255,150,170,.82);
+  backdrop-filter:blur(7px);align-items:center;justify-content:center;flex-direction:column;padding:18px;animation:fadeIn .3s}
+.game-overlay.active{display:flex}
+.game-panel{background:rgba(255,255,255,.96);border-radius:30px;padding:24px;width:100%;max-width:480px;
+  text-align:center;box-shadow:0 28px 80px rgba(255,60,120,.45);animation:cardIn .5s ease}
+.game-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;
+  font-size:15px;font-weight:800;color:#c9184a;gap:8px}
+.game-score,.game-time{font-size:17px;background:rgba(255,182,193,.4);padding:6px 12px;border-radius:14px}
+.combo{font-size:15px;color:var(--pink-deep);font-weight:800;min-height:20px;display:inline-block;transition:transform .15s}
+.combo.pop{transform:scale(1.35)}
+.sound-toggle{background:rgba(255,182,193,.55);border:none;border-radius:50%;width:40px;height:40px;
+  font-size:18px;cursor:pointer;transition:transform .2s,background .2s;display:flex;align-items:center;justify-content:center}
+.sound-toggle:hover{transform:scale(1.1);background:rgba(255,182,193,.9)}
+.sound-toggle.off{opacity:.5}
+.level-bar{height:8px;border-radius:6px;background:rgba(255,182,193,.4);overflow:hidden;margin:10px 0 6px}
+.level-fill{height:100%;width:0;background:linear-gradient(90deg,#ff6b9d,#c89bff);border-radius:6px;transition:width .4s}
+.game-field{position:relative;width:100%;height:330px;background:radial-gradient(circle at 50% 120%,#fff0f5,#ffe4e9 70%);
+  border-radius:22px;overflow:hidden;cursor:crosshair;touch-action:none;box-shadow:inset 0 0 30px rgba(255,120,150,.25)}
+.game-heart{position:absolute;font-size:40px;user-select:none;cursor:pointer;transition:transform .12s;
+  animation:heartPop .35s ease;filter:drop-shadow(0 3px 5px rgba(255,90,138,.4))}
+.game-heart:hover{transform:scale(1.18)}
+@keyframes heartPop{from{transform:scale(0) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.game-float{position:absolute;font-size:22px;font-weight:800;color:var(--pink-deep);pointer-events:none;
+  animation:floatScore .85s ease forwards;text-shadow:0 1px 2px #fff}
+@keyframes floatScore{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-55px) scale(1.5);opacity:0}}
+.game-result{display:none;margin-top:12px;padding:16px;background:linear-gradient(135deg,#fff0f5,#ffe4e9);
+  border-radius:16px;color:#c9184a;font-size:16px;line-height:1.55;animation:cardIn .5s ease}
+.game-result .best{font-weight:800;color:var(--pink-deep)}
+.game-start{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hint{font-size:12.5px;color:#b06;opacity:.7;margin-top:10px}
+
+/* memory match */
+.mem-board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:380px;margin:0 auto}
+.mem-card{aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,#ff9eb5,#c89bff);
+  display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;
+  transform:rotateY(0);transition:transform .4s,box-shadow .3s;box-shadow:0 6px 14px rgba(255,60,120,.3);
+  user-select:none}
+.mem-card .face{display:none}
+.mem-card.flipped,.mem-card.matched{background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.mem-card.flipped .face,.mem-card.matched .face{display:flex}
+.mem-card .back{display:flex;font-size:30px;color:#fff}
+.mem-card.flipped .back,.mem-card.matched .back{display:none}
+.mem-card.matched{animation:matchedPulse .5s ease}
+@keyframes matchedPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+/* quiz */
+.quiz-q{font-size:18px;font-weight:700;color:#a01343;margin-bottom:14px}
+.quiz-opts{display:flex;flex-direction:column;gap:10px}
+.quiz-opt{border:2px solid rgba(255,94,138,.35);background:rgba(255,255,255,.6);border-radius:16px;
+  padding:13px 16px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;transition:.2s;text-align:left}
+.quiz-opt:hover{border-color:var(--pink);transform:translateX(4px)}
+.quiz-opt.correct{background:rgba(126,232,201,.4);border-color:var(--mint)}
+.quiz-opt.wrong{background:rgba(255,120,120,.25);border-color:#ff6b6b}
+.quiz-progress{height:8px;border-radius:6px;background:rgba(255,182,193,.4);overflow:hidden;margin-bottom:14px}
+.quiz-progress .fill{height:100%;background:linear-gradient(90deg,#ff6b9d,#c89bff);transition:width .4s}
+
+/* ---------- ПИСЬМО / МОДАЛКИ ---------- */
+.overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(60,10,40,.55);
+  backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;animation:fadeIn .35s}
+.overlay.active{display:flex}
+.letter{background:linear-gradient(180deg,#fffdfa,#fff3f6);border-radius:22px;max-width:480px;width:100%;
+  padding:30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative;
+  animation:letterIn .6s var(--ease);max-height:84vh;overflow:auto;border:1px solid rgba(255,158,180,.4)}
+@keyframes letterIn{from{opacity:0;transform:translateY(30px) rotate(-1.5deg) scale(.95)}to{opacity:1;transform:none}}
+.letter h2{color:var(--pink-deep);text-align:center;margin-bottom:14px;font-size:22px}
+.letter p{font-size:15.5px;line-height:1.7;color:#6a3550;margin-bottom:10px;white-space:pre-line}
+.letter .sign{text-align:right;font-style:italic;color:var(--pink-deep);margin-top:14px;font-weight:700}
+.closeX{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;border:none;
+  background:rgba(255,158,180,.25);color:var(--pink-deep);font-size:18px;cursor:pointer;transition:.2s}
+.closeX:hover{background:rgba(255,158,180,.5);transform:rotate(90deg)}
+
+/* ---------- МУЗЫКАЛЬНЫЙ ПЛЕЕР ---------- */
+.player{position:fixed;top:14px;right:14px;z-index:85;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.6);backdrop-filter:blur(14px);border-radius:24px;padding:8px 12px;
+  box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.6)}
+.player .pbtn{border:none;background:transparent;font-size:18px;cursor:pointer;width:34px;height:34px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.2s}
+.player .pbtn:hover{background:rgba(255,182,193,.5)}
+.player .track{font-size:12px;font-weight:700;color:#a01343;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .pbar{width:60px;height:6px;border-radius:4px;background:rgba(255,182,193,.5);overflow:hidden}
+.player .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6b9d,#c89bff)}
+
+/* ---------- ТАЙМЛАЙН / НАША ИСТОРИЯ ---------- */
+.timeline{position:relative;max-width:560px;margin:10px auto 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:3px;
+  background:linear-gradient(180deg,var(--pink),var(--lilac));border-radius:3px}
+.tl-item{position:relative;margin-bottom:20px;background:rgba(255,255,255,.7);border-radius:18px;
+  padding:14px 16px;box-shadow:0 8px 20px rgba(255,60,120,.18);animation:cardIn .5s ease}
+.tl-item::before{content:"";position:absolute;left:-27px;top:18px;width:16px;height:16px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 4px rgba(255,212,121,.35)}
+.tl-date{font-size:12px;font-weight:800;color:var(--pink-deep);margin-bottom:3px}
+.tl-title{font-size:16px;font-weight:700;color:#a01343;margin-bottom:4px}
+.tl-text{font-size:14px;color:#6a3550;line-height:1.5}
+
+/* ---------- ГАДАНИЕ / ФОРТУНА ---------- */
+.fortune-orb{width:180px;height:180px;border-radius:50%;margin:10px auto;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#fff,#ff9eb5 40%,#a18cd1 100%);
+  box-shadow:0 16px 40px rgba(161,140,209,.5),inset 0 0 40px rgba(255,255,255,.6);
+  display:flex;align-items:center;justify-content:center;font-size:60px;
+  transition:transform .4s var(--ease);animation:orbFloat 4s ease-in-out infinite}
+.fortune-orb:hover{transform:scale(1.06)}
+.fortune-orb.spin{animation:orbSpin .8s ease}
+@keyframes orbSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.9)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes orbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.fortune-text{min-height:60px;font-size:17px;font-style:italic;color:#a01343;font-weight:600;margin-top:10px;line-height:1.5}
+
+/* ---------- НАСТРОЙКИ ---------- */
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;
+  border-bottom:1px solid rgba(255,94,138,.15);font-size:15px;font-weight:600;color:#6a3550}
+.switch{position:relative;width:50px;height:28px;border-radius:16px;background:rgba(255,182,193,.6);
+  cursor:pointer;transition:.3s;flex:0 0 auto}
+.switch.on{background:linear-gradient(90deg,#ff6b9d,#ff2d6a)}
+.switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;
+  transition:.3s;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.switch.on i{left:25px}
+.set-note{font-size:12px;color:#a35a78;margin-top:14px;line-height:1.5}
+
+/* ---------- ТОСТЫ ---------- */
+#toasts{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9000;
+  display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:rgba(90,37,64,.92);color:#fff;padding:11px 18px;border-radius:16px;font-size:14px;
+  font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:toastIn .4s ease;max-width:90vw;text-align:center}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+
+/* ---------- СЕКРЕТНОЕ СООБЩЕНИЕ ПРИ ОБЪЯТИИ ---------- */
+.hug-msg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);z-index:10000;
+  background:rgba(255,255,255,.92);color:#c9184a;padding:16px 26px;border-radius:20px;font-weight:800;
+  font-size:18px;box-shadow:0 20px 50px rgba(255,60,120,.4);pointer-events:none;opacity:0;
+  transition:transform .4s,opacity .5s;text-align:center}
+
+/* вспомогательное */
+.section-title{font-size:22px;font-weight:800;color:var(--pink-deep);text-align:center;margin-bottom:4px}
+.section-sub{font-size:13px;color:#a35a78;text-align:center;margin-bottom:14px;font-weight:600}
+.muted{color:#a35a78;font-size:13px;text-align:center;margin-top:10px}
+.kbd{display:inline-block;padding:1px 7px;border-radius:7px;background:rgba(255,182,193,.5);font-weight:700;font-size:12px}
+
+@media (max-width:420px){
+  .btn{font-size:13.5px;padding:11px 15px}
+  h1{font-size:23px}.card{padding:28px 18px 20px}
+  .game-field{height:290px}
+  .dock button{width:44px;height:44px;font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+
+/* ---------- СОВМЕСТИМОСТЬ ---------- */
+.love-calc{text-align:center}
+.love-ring{position:relative;width:200px;height:200px;margin:10px auto}
+.love-ring svg{transform:rotate(-90deg)}
+.love-ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:42px;font-weight:800;color:var(--pink-deep)}
+.love-bar{height:14px;border-radius:10px;background:rgba(255,182,193,.4);overflow:hidden;margin:14px 0}
+.love-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6b9d,#c89bff);border-radius:10px;transition:width 1.4s var(--ease)}
+.love-msg{font-size:16px;color:#a01343;font-weight:600;min-height:46px;line-height:1.5;margin-top:8px}
+
+/* ---------- ЖЕЛАНИЯ ---------- */
+.wish-input{display:flex;gap:8px;margin:10px 0}
+.wish-input input{flex:1;border:2px solid rgba(255,94,138,.35);border-radius:14px;padding:11px 14px;
+  font-size:14px;outline:none;background:rgba(255,255,255,.7);color:var(--ink);font-family:inherit}
+.wish-input input:focus{border-color:var(--pink)}
+.wish-sky{position:relative;min-height:240px;border-radius:18px;margin-top:10px;overflow:hidden;
+  background:linear-gradient(180deg,#2a1240,#5a2a6e 60%,#ff9eb5);box-shadow:inset 0 0 30px rgba(0,0,0,.3)}
+.wish-star{position:absolute;font-size:20px;cursor:pointer;animation:twinkle 2s ease-in-out infinite;user-select:none}
+@keyframes twinkle{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.25)}}
+.wish-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:160px;overflow:auto}
+.wish-item{background:rgba(255,255,255,.7);border-radius:12px;padding:9px 12px;font-size:13.5px;color:#6a3550;
+  display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wish-item b{font-weight:800;color:var(--pink-deep)}
+
+/* ---------- ПРАВДА ИЛИ ДЕЙСТВИЕ ---------- */
+.tod-card{background:linear-gradient(135deg,#fff0f5,#ffe4e9);border-radius:20px;padding:24px;margin:12px 0;
+  font-size:18px;font-weight:700;color:#a01343;line-height:1.5;min-height:90px;display:flex;align-items:center;justify-content:center;text-align:center}
+.tod-type{display:inline-block;font-size:13px;font-weight:800;padding:4px 12px;border-radius:12px;margin-bottom:10px}
+.tod-type.truth{background:rgba(161,140,209,.3);color:#4a2a5e}
+.tod-type.dare{background:rgba(255,158,109,.3);color:#7a4a12}
+
+/* ---------- КОЛЕСО ФОРТУНЫ ---------- */
+.wheel-wrap{position:relative;width:280px;height:280px;margin:10px auto}
+.wheel{width:100%;height:100%;border-radius:50%;transition:transform 4s cubic-bezier(.17,.67,.24,1);
+  box-shadow:0 14px 40px rgba(161,140,209,.5)}
+.wheel-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:34px;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.wheel-result{margin-top:12px;font-size:17px;font-weight:700;color:#a01343;min-height:46px;line-height:1.5}
+
+/* ---------- ЦИТАТЫ ---------- */
+.quote-box{background:linear-gradient(135deg,#fff0f5,#ffe4e9);border-radius:20px;padding:26px 22px;margin:12px 0;
+  font-size:18px;font-style:italic;color:#a01343;line-height:1.6;text-align:center;min-height:120px;
+  display:flex;align-items:center;justify-content:center}
+.quote-nav{display:flex;gap:10px;justify-content:center;margin-top:8px}
+
+/* ---------- ПОЦЕЛУЙ / ВСПЫШКА ---------- */
+#kissFlash{position:fixed;inset:0;z-index:9500;background:radial-gradient(circle,#fff,#ffd3e0 40%,transparent 70%);
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.kiss-emoji{position:fixed;z-index:9600;font-size:40px;pointer-events:none;animation:kissFly 1s ease forwards}
+@keyframes kissFly{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(1.3)}}
+
+/* ---------- РЕАКЦИЯ ---------- */
+.react-field{position:relative;width:100%;height:300px;border-radius:20px;overflow:hidden;margin-top:8px;
+  background:radial-gradient(circle at 50% 120%,#fff0f5,#ffe4e9 70%);box-shadow:inset 0 0 30px rgba(255,120,150,.25);cursor:pointer;touch-action:none}
+.react-target{position:absolute;font-size:46px;user-select:none;cursor:pointer;animation:heartPop .3s ease;
+  filter:drop-shadow(0 3px 5px rgba(255,90,138,.4))}
+.react-hud{display:flex;justify-content:space-between;font-weight:800;color:#c9184a;font-size:16px;margin-top:8px}
+
+/* ---------- СТИХИ ---------- */
+.poem-box{background:linear-gradient(135deg,#fff0f5,#ffe4e9);border-radius:18px;padding:22px;margin:12px 0;
+  font-size:17px;line-height:1.9;color:#a01343;font-style:italic;text-align:center;white-space:pre-line;min-height:160px}
+
+/* ---------- КНОПКИ-иконки в сетке ---------- */
+.grid-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.grid-btns .btn{justify-content:center}
+
+/* ---------- МИНИ-ИГРА «СЛОВО» (собери признание) ---------- */
+.word-pieces{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.word-piece{background:linear-gradient(135deg,#ff6b9d,#ff2d6a);color:#fff;border:none;border-radius:14px;
+  padding:10px 14px;font-weight:700;cursor:pointer;transition:.2s;font-size:15px}
+.word-piece:hover{transform:translateY(-2px)}
+.word-piece.used{opacity:.25;pointer-events:none}
+.word-built{font-size:20px;font-weight:800;color:var(--pink-deep);min-height:30px;margin-top:6px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<!-- фоновые слои -->
+<div class="aurora"><i></i><i></i><i></i><i></i></div>
+<canvas id="stars"></canvas>
+<canvas id="bokeh"></canvas>
+<canvas id="trail"></canvas>
+
+<!-- ===================== ПРИЛОЖЕНИЕ ===================== -->
+<div id="app">
+
+  <!-- 1. ГЛАВНАЯ -->
+  <section class="screen active" id="screen-home">
+    <div class="card">
+      <div class="avatar" id="avatar" title="Нажми меня">💖</div>
+      <h1 id="title">Привет, красивая! <span class="wave">👋</span></h1>
+      <p class="subtitle" id="subtitle">это маленький сюрприз, сделанный с любовью</p>
+      <p class="compliment"><span id="complimentText"></span><span class="caret" id="caret"></span></p>
+      <div class="timer" id="timer">
+        💞 Мы вместе уже: <b id="time">загружаю…</b>
+        <span class="timer-sub">🌱 Знакомы с 29 ноября: <b id="timeMet">…</b></span>
+        <div class="countdown" id="countdown"></div>
+      </div>
+      <div class="btns">
+        <button class="btn" onclick="App.compliment()">💬 Комплимент</button>
+        <button class="btn secondary" onclick="App.joke()">😂 Рассмеши</button>
+        <button class="btn gold" onclick="App.showReason()">✨ Почему ты</button>
+        <button class="btn ghost" onclick="App.openLetter()">💌 Письмо</button>
+        <button class="btn game" onclick="App.go('screen-games')">🎮 Игры</button>
+        <button class="btn secondary" onclick="App.hug()">🤗 Обними</button>
+      </div>
+      <div class="reason-card" id="reasonCard"></div>
+      <div class="secret" id="secret">
+        🌹 Ты — самое тёплое, что случалось со мной. Спасибо, что ты есть в моей жизни. <br><br>
+        <b>P.S.</b> Нажми на сердечко ещё раз 😉
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. КОМПЛИМЕНТЫ -->
+  <section class="screen" id="screen-compliments">
+    <div class="panel">
+      <div class="section-title">💬 Комплименты</div>
+      <div class="section-sub">нажми, чтобы напечатать новый, или ❤️ чтобы сохранить</div>
+      <div class="card" style="box-shadow:none;padding:20px">
+        <p class="compliment" style="min-height:70px"><span id="cText2"></span><span class="caret" id="caret2"></span></p>
+        <div class="btns">
+          <button class="btn" onclick="App.compliment(2)">💬 Ещё комплимент</button>
+          <button class="btn gold" onclick="App.favCompliment()">❤️ В избранное</button>
+        </div>
+        <div class="fav-list" id="favList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 100 ПРИЧИН -->
+  <section class="screen" id="screen-reasons">
+    <div class="panel">
+      <div class="section-title">✨ Почему ты особенная</div>
+      <div class="section-sub">раскрой случайную причину или листай все</div>
+      <div class="btns">
+        <button class="btn gold" onclick="App.randomReason()">🎲 Случайная</button>
+        <button class="btn ghost" onclick="App.toggleAllReasons()">📜 Показать все</button>
+      </div>
+      <div id="reasonsWrap" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- 4. ГАЛЕРЕЯ -->
+  <section class="screen" id="screen-gallery">
+    <div class="panel">
+      <div class="section-title">📸 Наши моменты</div>
+      <div class="section-sub">нажми на фото, чтобы открыть покрупнее</div>
+      <div class="gallery" id="gallery"></div>
+      <p class="muted">Хочешь свои фото? Замени эмодзи и подписи в <span class="kbd">CONFIG.gallery</span> и вставь ссылки на картинки.</p>
+    </div>
+  </section>
+
+  <!-- 5. ИГРЫ -->
+  <section class="screen" id="screen-games">
+    <div class="panel">
+      <div class="section-title">🎮 Игры</div>
+      <div class="section-sub">разминай пальчики и лови удачу</div>
+      <div class="game-tabs">
+        <button class="game-tab active" data-game="catch" onclick="App.switchGame('catch')">💖 Сердечки</button>
+        <button class="game-tab" data-game="mem" onclick="App.switchGame('mem')">🃏 Пары</button>
+        <button class="game-tab" data-game="quiz" onclick="App.switchGame('quiz')">❓ Тест</button>
+      </div>
+
+      <div class="game-stage active" id="stage-catch">
+        <button class="btn game big" onclick="App.startCatch()">▶️ Играть в «Поймай сердечко»</button>
+        <p class="muted">Лови сердечки. Чем быстрее ловишь подряд — тем выше комбо!</p>
+      </div>
+
+      <div class="game-stage" id="stage-mem">
+        <button class="btn game big" onclick="App.startMemory()">▶️ Играть в «Найди пару»</button>
+        <div class="mem-board" id="memBoard" style="margin-top:14px;display:none"></div>
+        <p class="muted" id="memHint">Переворачивай карточки и ищи одинаковые эмодзи.</p>
+      </div>
+
+      <div class="game-stage" id="stage-quiz">
+        <button class="btn game big" onclick="App.startQuiz()">▶️ Пройти тест «Знаем ли мы друг друга»</button>
+        <div id="quizWrap" style="margin-top:14px;display:none"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ПИСЬМО -->
+  <section class="screen" id="screen-letter">
+    <div class="panel" style="text-align:center">
+      <div class="section-title">💌 Письмо</div>
+      <div class="section-sub">несколько честных слов</div>
+      <div class="card" style="box-shadow:none">
+        <p style="font-size:15px;line-height:1.7;color:#6a3550" id="letterPreview"></p>
+        <button class="btn ghost big" style="margin-top:14px" onclick="App.openLetter()">📖 Читать полностью</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ИСТОРИЯ -->
+  <section class="screen" id="screen-story">
+    <div class="panel">
+      <div class="section-title">📖 Наша история</div>
+      <div class="section-sub">маленькая лента памятных моментов</div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- 8. ГАДАНИЕ -->
+  <section class="screen" id="screen-fortune">
+    <div class="panel" style="text-align:center">
+      <div class="section-title">🔮 Шар судьбы</div>
+      <div class="section-sub">спроси вселенную о нашем будущем</div>
+      <div class="fortune-orb" id="fortuneOrb" onclick="App.fortune()">🔮</div>
+      <div class="fortune-text" id="fortuneText">Нажми на шар, и он подскажет что-то милое…</div>
+    </div>
+  </section>
+
+  <!-- 9. НАСТРОЙКИ -->
+  <section class="screen" id="screen-settings">
+    <div class="panel">
+      <div class="section-title">⚙️ Настройки</div>
+      <div class="section-sub">всё сохраняется прямо в браузере</div>
+      <div class="set-row">
+        <span>🔊 Звук и музыка</span>
+        <div class="switch on" id="swSound" onclick="App.toggleSoundSwitch()"><i></i></div>
+      </div>
+      <div class="set-row">
+        <span>✨ Частицы и анимация</span>
+        <div class="switch on" id="swMotion" onclick="App.toggleMotion()"><i></i></div>
+      </div>
+      <div class="set-row">
+        <span>💌 Озвучка голосом</span>
+        <div class="switch on" id="swVoice" onclick="App.toggleVoice()"><i></i></div>
+      </div>
+      <div class="set-row">
+        <span>❤️ След за курсором</span>
+        <div class="switch on" id="swTrail" onclick="App.toggleTrail()"><i></i></div>
+      </div>
+      <div class="btns" style="margin-top:16px">
+        <button class="btn secondary" onclick="App.resetProgress()">🗑 Сбросить прогресс</button>
+        <button class="btn ghost" onclick="App.go('screen-home')">🏠 На главную</button>
+      </div>
+      <p class="set-note">Сделано с любовью 💕. Все тексты и даты можно поменять в блоке <span class="kbd">CONFIG</span> в коде страницы.</p>
+    </div>
+  </section>
+
+  <!-- 10. ЕЩЁ: ЛЮБОВНЫЕ МИНИ-ФИЧИ -->
+  <section class="screen" id="screen-fun">
+    <div class="panel love-calc">
+      <div class="section-title">💘 Калькулятор любви</div>
+      <div class="section-sub">введите два имени — и узнайте результат (шуточно!)</div>
+      <div class="wish-input">
+        <input id="calcA" placeholder="Имя 1" maxlength="20">
+        <input id="calcB" placeholder="Имя 2" maxlength="20">
+      </div>
+      <div class="love-ring">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,182,193,.35)" stroke-width="16"/>
+          <circle id="calcRing" cx="100" cy="100" r="86" fill="none" stroke="url(#gRing)" stroke-width="16" stroke-linecap="round"
+                  stroke-dasharray="540.4" stroke-dashoffset="540.4" style="transition:stroke-dashoffset 1.6s var(--ease)"/>
+          <defs><linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b9d"/><stop offset="1" stop-color="#c89bff"/></linearGradient></defs>
+        </svg>
+        <div class="pct" id="calcPct">0%</div>
+      </div>
+      <div class="love-msg" id="calcMsg">Нажми «Посчитать» 💞</div>
+      <div class="btns"><button class="btn" onclick="App.calcLove()">💗 Посчитать</button></div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">🌠 Небо желаний</div>
+      <div class="section-sub">напиши желание и нажми на звезду, чтобы загадать</div>
+      <div class="wish-input">
+        <input id="wishText" placeholder="Я хочу, чтобы…" maxlength="80">
+        <button class="btn" onclick="App.addWish()">⭐</button>
+      </div>
+      <div class="wish-sky" id="wishSky"></div>
+      <div class="wish-list" id="wishList"></div>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <div class="section-title">🎯 Правда или действие</div>
+      <div class="section-sub">выбирай честно 😉</div>
+      <div class="tod-card" id="todCard">Выбери «Правду» или «Действие» 💕</div>
+      <div id="todType"></div>
+      <div class="btns">
+        <button class="btn" onclick="App.tod('truth')">🤍 Правда</button>
+        <button class="btn secondary" onclick="App.tod('dare')">🔥 Действие</button>
+      </div>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <div class="section-title">🎡 Колесо свиданий</div>
+      <div class="section-sub">крутим — что сегодня?</div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer">🔻</div>
+        <div class="wheel" id="wheel"></div>
+      </div>
+      <div class="wheel-result" id="wheelResult"></div>
+      <div class="btns"><button class="btn" id="wheelBtn" onclick="App.spinWheel()">🎡 Крутить</button></div>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <div class="section-title">📜 Цитата о любви</div>
+      <div class="quote-box" id="quoteBox">…</div>
+      <div class="quote-nav">
+        <button class="btn ghost" onclick="App.quote(-1)">◀</button>
+        <button class="btn" onclick="App.quote(0)">🎲 Случайная</button>
+        <button class="btn ghost" onclick="App.quote(1)">▶</button>
+      </div>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <div class="section-title">🖋️ Генератор стихов</div>
+      <div class="section-sub">каждый раз — новое маленькое стихотворение</div>
+      <div class="poem-box" id="poemBox">Нажми кнопку, и родится стих ✍️</div>
+      <div class="btns"><button class="btn" onclick="App.poem()">✍️ Написать стих</button></div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">🧩 Собери признание</div>
+      <div class="section-sub">нажимай на слова по порядку</div>
+      <div class="word-built" id="wordBuilt">&nbsp;</div>
+      <div class="word-pieces" id="wordPieces"></div>
+      <div class="btns"><button class="btn secondary" onclick="App.startWords()">🔀 Перемешать</button></div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">💓 Поймай реакцию</div>
+      <div class="section-sub">жми на сердечки, пока они живы — 20 секунд</div>
+      <div class="react-hud"><span>Очки: <b id="reactScore">0</b></span><span id="reactTime">20</span></div>
+      <div class="react-field" id="reactField"></div>
+      <div class="btns"><button class="btn" id="reactBtn" onclick="App.startReact()">▶ Старт</button></div>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <div class="section-title">😘 Поцелуй</div>
+      <div class="section-sub">маленький сюрприз специально для тебя</div>
+      <div class="btns"><button class="btn" onclick="App.kiss()">😘 Послать поцелуй</button></div>
+    </div>
+    <div id="kissFlash"></div>
+  </section>
+
+</div>
+
+<!-- НИЖНЯЯ НАВИГАЦИЯ -->
+<nav class="dock" id="dock">
+  <button class="active" data-target="screen-home" onclick="App.go('screen-home')">🏠<span class="lbl">Главная</span></button>
+  <button data-target="screen-compliments" onclick="App.go('screen-compliments')">💬<span class="lbl">Комплименты</span></button>
+  <button data-target="screen-reasons" onclick="App.go('screen-reasons')">✨<span class="lbl">Причины</span></button>
+  <button data-target="screen-gallery" onclick="App.go('screen-gallery')">📸<span class="lbl">Галерея</span></button>
+  <button data-target="screen-games" onclick="App.go('screen-games')">🎮<span class="lbl">Игры</span></button>
+  <button data-target="screen-letter" onclick="App.go('screen-letter')">💌<span class="lbl">Письмо</span></button>
+  <button data-target="screen-story" onclick="App.go('screen-story')">📖<span class="lbl">История</span></button>
+  <button data-target="screen-fortune" onclick="App.go('screen-fortune')">🔮<span class="lbl">Гадание</span></button>
+  <button data-target="screen-fun" onclick="App.go('screen-fun')">🎲<span class="lbl">Ещё</span></button>
+  <button data-target="screen-settings" onclick="App.go('screen-settings')">⚙️<span class="lbl">Настройки</span></button>
+</nav>
+
+<!-- МУЗЫКАЛЬНЫЙ ПЛЕЕР -->
+<div class="player" id="player">
+  <button class="pbtn" id="prevBtn" onclick="App.prevTrack()" title="Назад">⏮</button>
+  <button class="pbtn" id="playBtn" onclick="App.togglePlay()" title="Плей/Пауза">▶️</button>
+  <button class="pbtn" id="nextBtn" onclick="App.nextTrack()" title="Вперёд">⏭</button>
+  <div class="pbar"><i id="pbar"></i></div>
+  <span class="track" id="trackName">♪</span>
+</div>
+
+<!-- ПИСЬМО (модалка) -->
+<div class="overlay" id="letterOverlay">
+  <div class="letter">
+    <button class="closeX" onclick="App.closeLetter()">✕</button>
+    <h2>💌 Моё письмо тебе</h2>
+    <div id="letterBody"></div>
+    <div class="sign" id="letterSign"></div>
+  </div>
+</div>
+
+<!-- ЛАЙТБОКС ГАЛЕРЕИ -->
+<div class="lightbox" id="lightbox">
+  <div class="frame" onclick="event.stopPropagation()">
+    <div class="ph" id="lbPh">💞</div>
+    <div class="cap" id="lbCap"></div>
+    <button class="closeX" onclick="App.closeLightbox()" style="position:absolute;top:8px;right:10px">✕</button>
+  </div>
+</div>
+
+<!-- ОВЕРЛЕЙ ИГРЫ «СЕРДЕЧКИ» -->
+<div class="game-overlay" id="gameOverlay">
+  <div class="game-panel">
+    <div class="game-header">
+      <span class="game-score">💖 <span id="score">0</span></span>
+      <button class="sound-toggle" id="soundToggle" onclick="App.toggleGameSound()" title="Звук">🔊</button>
+      <span class="game-time">⏱️ <span id="gameTime">20</span>с</span>
+    </div>
+    <div class="combo" id="combo"></div>
+    <div class="level-bar"><div class="level-fill" id="levelFill"></div></div>
+    <div class="game-field" id="gameField"></div>
+    <div class="game-result" id="gameResult"></div>
+    <div class="game-start">
+      <button class="btn game" id="startBtn" onclick="App.startCatch()">▶️ Старт</button>
+      <button class="btn secondary" onclick="App.closeGame()">✖ Закрыть</button>
+    </div>
+    <div class="hint">Лови сердечки пальцем или мышкой. Комбо растёт при быстрой ловле подряд!</div>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+   0.  КОНФИГ — ПОМЕНЯЙ ПОД СЕБЯ
+   ===================================================================== */
+const CONFIG = {
+  herName: "красивая",                   // имя в заголовке
+  metDate:    "2026-11-29T00:00:00",     // ДАТА ЗНАКОМСТВА
+  startDate:  "2026-12-13T00:00:00",     // ДАТА НАЧАЛА ОТНОШЕНИЙ
+  anniversaryMonths: 1,                  // каждые сколько месяцев празднуем (для обратного отсчёта)
+  avatar: "💖",                           // эмодзи аватара
+
+  /* письмо */
+  letter: [
+    "Моя хорошая,",
+    "Я сделал эту маленькую страничку, потому что иногда словами в чате не передать, как сильно ты мне дорога.",
+    "Рядом с тобой обычный день становится праздником, а тревоги — тише. Ты вдохновляешь меня быть лучше.",
+    "Спасибо, что смеёшься с моих шуток, что рядом в плохие дни и что просто есть. Я очень рад, что мы вместе.",
+    "Нажимай кнопки, лови сердечки и знай: каждое из них — это частичка того, что я чувствую к тебе 💕"
+  ],
+  sign: "Твой, кто любит тебя ❤️",
+
+  /* комплименты */
+  compliments: [
+    "Ты сегодня особенно сияешь ✨",
+    "С тобой даже понедельник становится праздником 😄",
+    "Твоя улыбка — лучшее лекарство от любой хандры 💊",
+    "Ты красивее, чем закат в пятницу 🌅",
+    "Рядом с тобой я забываю, что такое скука 🎉",
+    "Ты — причина, по которой я улыбаюсь без повода 😊",
+    "Твои глаза — как две звёздочки на ночном небе 🌟",
+    "Ты не просто красивая, ты — сама гармония 🎶",
+    "Твой смех — мой любимый звук в мире 🎵",
+    "Ты делаешь этот мир теплее, просто будучи собой ☀️",
+    "Твои объятия — моё любимое место на свете 🤗",
+    "Ты умная, смешная и невероятно родная 💗",
+    "Ты пахнешь так, что хочется обнимать вечно 🌸",
+    "Твои волосы — отдельное произведение искусства 💇‍♀️",
+    "Ты говоришь — и я слушаю, даже когда молчишь 🤫",
+    "Твоя нежность может растопить любой плохой день 🫠",
+    "С тобой дом там, где ты, а не там, где стены 🏡",
+    "Ты умеешь радоваться мелочам, как будто они — подарки 🎁",
+    "Твоя искренность — редкость, которую я берегу 🤍",
+    "Ты делаешь обычные вещи волшебными 🪄",
+    "Твой голос — самый уютный звук после тяжёлого дня 🎧",
+    "Ты красивая не только снаружи, но и в поступках 🌷",
+    "Рядом с тобой я становлюсь лучше, честнее, спокойнее 🌿",
+    "Ты — мой любимый повод улыбнуться утром ☀️",
+    "Твои идеи вдохновляют меня мечтать больше 🚀",
+    "Ты умеешь прощать — и за это я тебе благодарен 🙏",
+    "Твоя щека такая мягкая, хочется гладить вечно 🥰",
+    "Ты — самая милая сложность, которую я хочу понять 💞",
+    "С тобой даже тишина — это разговор 🤍",
+    "Ты делаешь меня счастливым просто фактом своего существования 💖",
+    "Твоя доброта бьёт все рекорды доброты 🏆",
+    "Ты светишься изнутри, и это видно всем 🌟",
+    "Твои руки — самое спокойное место, где я бывал 🤝",
+    "Ты умеешь удивлять, даже когда я жду удивлений 🎉",
+    "Ты — мой любимый «домой» 🏠",
+    "С тобой я верю, что сказки бывают всерьёз 📖"
+  ],
+
+  /* шутки */
+  jokes: [
+    "Почему программисты путают Хэллоуин и Рождество? Потому что Oct 31 == Dec 25 🎃🎄",
+    "— Что делает рыба? — Плавает. — А что делает рыба с удочкой? — Удит 😄",
+    "Почему нельзя доверять лестницам? Потому что они всё время что-то замышляют! 🪜",
+    "Я не ленивый, я просто в режиме энергосбережения 🔋",
+    "Мой мозг: «давай спать». Я: «давай ещё видео». 3 часа спустя… 🕰️",
+    "Что сказал ноль восьмёрке? «Классный пояс!» 😂",
+    "— Ты чего такая светлая? — Я под зарядом любви 🔋💕",
+    "— Почему ты обнимаешь подушку? — Тренируюсь перед встречей с тобой 🤗",
+    "Моя любовь к тебе — как Wi-Fi: стабильная и без проводов 📶💗",
+    "Ты как чай с мёдом: тепло, сладко и хочется ещё 🍯",
+    "Я тебя люблю больше, чем котики любят картонные коробки 🐱📦",
+    "Мы как пазл: по отдельности — ок, вместе — шедевр 🧩",
+    "Ты у меня одна такая, как LIMITED EDITION 💎",
+    "Знаешь, что общего у тебя и кофе? Без вас утро не начинается ☕",
+    "Моё сердце при виде тебя: ❤️💥❤️",
+    "Ты — причина, по которой мой телефон разряжается от переписок 🔋💬",
+    "Если бы ты была погодой, ты была бы солнечным дождём — тепло и чудо 🌦️",
+    "Я не спорю, ты права. Всегда. Особенно когда милая 😌💖",
+    "Ты как будильник: будишь во мне лучшие чувства ⏰💞",
+    "Наша пара — как пицца: даже если не идеально, всё равно вкусно 🍕",
+    "Ты у меня в голове чаще, чем алгоритм в соцсетях 🧠💕",
+    "Люблю тебя больше, чем пятница любит выходные 🎉"
+  ],
+
+  /* причины, почему она особенная (можно и 100) */
+  reasons: [
+    "Ты умеешь слушать, когда другие просто ждут своей очереди говорить 💗",
+    "Твоя доброта настоящая — не для показа, а изнутри 🌷",
+    "С тобой мне спокойно быть собой, без масок 🙌",
+    "Ты смешная так, что щёки болят от улыбки 😆",
+    "Ты поддерживаешь мои безумные идеи, а не только удобные решения 🚀",
+    "Твои маленькие жесты заботы — мой любимый вид магии ✨",
+    "Ты умная и при этом не давишь, чтобы быть «идеальной» 💡",
+    "Рядом с тобой дом там, где ты, а не там, где стены 🏡",
+    "Ты честная — даже когда правда неудобная, и за это я тебе верю 🤍",
+    "Ты умеешь радоваться мелочам, как будто они — подарки 🎁",
+    "Твой смех лечит всё, что накопилось за день 💊",
+    "Ты красивая даже в тех моментах, когда сама про это не знаешь 🌸",
+    "Ты умеешь прощать быстрее, чем я заслуживаю 🙏",
+    "С тобой любой план становится приключением 🗺️",
+    "Ты вдохновляешь меня быть лучше каждый день 🌿",
+    "Твои сообщения — лучшая часть моего утра 💬",
+    "Ты умеешь быть нежной и сильной одновременно 🕊️",
+    "Ты не боишься мечтать, и это заразительно 🌠",
+    "Рядом с тобой я стал спокойнее и добрее ☮️",
+    "Ты умеешь находить свет даже в серых днях ☀️",
+    "Твоя улыбка меняет весь мой настрой за секунду ⚡",
+    "Ты — человек, с которым хочется делиться всем 🤝",
+    "Ты делаешь обычную прогулку праздником 🎡",
+    "Ты умеешь удивлять маленькими сюрпризами 🎁",
+    "С тобой я не боюсь быть уязвимым 🛡️",
+    "Ты слышишь не только слова, но и тишину между ними 🤫",
+    "Твоя щедрость на тепло — редкость в этом мире 🕯️",
+    "Ты умеешь превращать «скучно» в «интересно» 🔄",
+    "Ты мой самый любимый собеседник, даже в спорах 💬",
+    "Ты заботишься о людях вокруг искренне 🌍",
+    "С тобой я верю, что всё получится 🍀",
+    "Ты умеешь быть собой — и этого более чем достаточно 💞",
+    "Твой взгляд говорит больше, чем тысяча слов 👀",
+    "Ты делаешь меня счастливым без всякой причины 💖",
+    "Ты — доказательство, что добро существует 🤍",
+    "С тобой я хочу становиться лучше, а не казаться 🌱",
+    "Ты умеешь радоваться моим победам, как своим 🏆",
+    "Твоя нежность — это то, чего мне не хватало 🫧",
+    "Ты делаешь будущее светлым просто тем, что в нём есть 🌅",
+    "Ты — мой любимый повод стараться больше 💪",
+    "С тобой даже молчание — это уют 🛋️",
+    "Ты умеешь прощать мои странности 😅",
+    "Твоя энергия заряжает лучше кофе ☕",
+    "Ты — человек, ради которого хочется просыпаться 🌞",
+    "Ты делаешь этот мир чуточку добрее 🌈",
+    "С тобой я понял, что такое настоящая близость 💞",
+    "Ты умеешь быть рядом в самые важные моменты 🕰️",
+    "Твоя красота — в том, как ты относишься к людям 🌷",
+    "Ты — моя самая тёплая мысль на ночь 🌙",
+    "С тобой я не один, даже когда далеко 💌"
+  ],
+
+  /* галерея (эмодзи-плейсхолдеры; замени на свои фото) */
+  gallery: [
+    {emoji:"🌅", cap:"Наше утро", g1:"#ffd3e0", g2:"#ffb6c1"},
+    {emoji:"🍜", cap:"Завтрак в обнимку", g1:"#c8b6ff", g2:"#ffd3e0"},
+    {emoji:"🎡", cap:"Наше первое колесо", g1:"#a0e7ff", g2:"#ffd3e0"},
+    {emoji:"🌃", cap:"Прогулка ночью", g1:"#b8c0ff", g2:"#ffc6ff"},
+    {emoji:"☕", cap:"Кофе и ты", g1:"#ffe0b5", g2:"#ffb6c1"},
+    {emoji:"💃", cap:"Танцы на кухне", g1:"#ffd3e0", g2:"#c8b6ff"},
+    {emoji:"🌸", cap:"Ты весной", g1:"#ffd3e0", g2:"#ffc6ff"},
+    {emoji:"🍿", cap:"Кино вечер", g1:"#c8b6ff", g2:"#a0e7ff"},
+    {emoji:"🏖️", cap:"Лето и мы", g1:"#a0e7ff", g2:"#ffd3e0"},
+    {emoji:"🎁", cap:"Подарок тебе", g1:"#ffe0b5", g2:"#ffb6c1"},
+    {emoji:"🌙", cap:"Ночные разговоры", g1:"#b8c0ff", g2:"#c8b6ff"},
+    {emoji:"💞", cap:"Просто мы", g1:"#ffd3e0", g2:"#ff9eb5"}
+  ],
+
+  /* наша история (таймлайн) */
+  story: [
+    {date:"29 ноября", title:"Мы познакомились 💞", text:"Тот самый день, когда всё началось. Я ещё не знал, каким важным он окажется."},
+    {date:"13 декабря", title:"Стали встречаться 💖", text:"Мой самый счастливый «да». С этого дня мы — мы."},
+    {date:"первая прогулка", title:"Гуляли до утра 🌃", text:"Разговоры, смех и ощущение, что время летит. Хотелось, чтобы оно не кончалось."},
+    {date:"первое «люблю»", title:"Слова, что важны 💬", text:"Когда ты впервые сказала это — мир стал теплее на несколько градусов."},
+    {date:"первое фото", title:"Наши первые кадры 📸", text:"Смотрю на них и улыбаюсь. Ты там такая родная, что сердце ёкает."},
+    {date:"маленькие ритуалы", title:"Кофе и объятия ☕🤗", text:"Мы придумали свои мелочи, которые делают обычные дни особенными."},
+    {date:"первые мечты", title:"Планы вслух ✨", text:"Мы загадали желания и начали строить их вместе. И это только начало."},
+    {date:"скоро", title:"Впереди — целая жизнь 🌅", text:"Хочу узнавать тебя всё больше и беречь каждый наш день."}
+  ],
+
+  /* гадания / предсказания */
+  fortunes: [
+    "Сегодня ты ещё сильнее влюбишься в него. И он — в тебя 💕",
+    "Вселенная советует: обними его крепче сегодня 🤗",
+    "Скоро случится маленькое, но очень милое чудо 🌸",
+    "Ваше будущее полно смеха, кофе и совместных пятниц ☕😄",
+    "Шар видит: ты — его любимая мысль каждый день 💭",
+    "Планета влюблённых обещает тёплый вечер вдвоём 🌙",
+    "Твоё счастье растёт прямо сейчас, ты просто улыбнись 😊",
+    "Звёзды сошлись так, чтобы вы встретились именно тогда ✨",
+    "Скоро он сделает тебе сюрприз, от которого захочется плакать от нежности 🥺💗",
+    "Шар шепчет: ваша история — одна из самых милых во вселенной 📖💞",
+    "Готовься: впереди выходные, которые запомнятся надолго 🎡",
+    "Твоё сердце знает путь к нему быстрее любой карты 🧭",
+    "Вселенная кивает: вы — его лучшее, что могло случиться 🌟",
+    "Сегодня удача на стороне влюблённых. Целуй его чаще 💋",
+    "Шар предсказывает долгие разговоры до рассвета 🌅",
+    "Твой следующий день будет чуточку волшебнее обычного 🪄",
+    "Любовь вокруг вас сгущается, как тёплый туман 🕯️",
+    "Скоро вы вспомните этот момент и улыбнётесь 💞",
+    "Шар советует: скажи ему «люблю» первой — увидишь его глаза ✨",
+    "Ваше будущее пахнет свежим кофе и свежей любовью ☕🌷"
+  ],
+
+  /* тест «знаем ли мы друг друга» */
+  quiz: [
+    {q:"Что он скажет, если ты расстроена?", opts:["Уйди", "Что случилось, я рядом", "Не знаю"], correct:1},
+    {q:"Какое твоё качество ему нравится больше всего?", opts:["Глаза", "Твоя доброта", "Рост"], correct:1},
+    {q:"Что он выберет на свидании?", opts:["Кино и обнимашки", "Одиночество", "Работу"], correct:0},
+    {q:"Что он хочет чаще всего с тобой делать?", opts:["Смеяться", "Спорить", "Молчать"], correct:0},
+    {q:"Какое «моё» слово он повторяет?", opts:["Пока", "Люблю", "Ладно"], correct:1},
+    {q:"Что он сделает, если ты зевнёшь?", opts:["Заставит бодрствовать", "Обнимет и укроет", "Уйдёт"], correct:1},
+    {q:"Какое свидание он предпочтёт?", opts:["Дома в обнимку", "Шумная вечеринка", "Один"], correct:0},
+    {q:"Что он думает, глядя на тебя?", opts:["Какая же ты моя", "О чём бы ещё подумать", "Скучно"], correct:0},
+    {q:"Чем он гордится больше всего?", opts:["Тобой", "Собой", "Работой"], correct:0},
+    {q:"Что он напишет тебе утром?", opts:["Доброе утро, солнце ☀️", "Молчание", "Пока"], correct:0},
+    {q:"Как он реагирует на твои победы?", opts:["Радуется как ребёнок", "Завидует", "Равнодушен"], correct:0}
+  ],
+
+  /* цитаты о любви (ротация) */
+  loveQuotes: [
+    "Любовь — это когда с кем-то даже молчать весело. — А. де Сент-Экзюпери",
+    "Ты — моё любимое «всё равно» и «обязательно».",
+    "Влюблённость зажигается взглядом, а любовь — заботой каждый день.",
+    "Самое романтичное — это когда ты рядом, и больше ничего не нужно.",
+    "Дом — это не место, дом — это человек. Ты.",
+    "Любить — значит видеть в другом чудо, которое никто больше не замечает.",
+    "Ты — ответ на вопрос, который я не умел сформулировать.",
+    "Счастье — это ты, засыпающая у меня на плече.",
+    "Настоящая близость начинается там, где заканчиваются маски.",
+    "Я выбираю тебя снова каждый день, не задумываясь.",
+    "Любовь не в том, чтобы смотреть друг на друга, а в том, чтобы смотреть в одном направлении. — А. де Сент-Экзюпери",
+    "Ты — моя любимая причина улыбаться без повода.",
+    "Самое тёплое место на свете — это твои объятия.",
+    "Мы — две половинки одной очень уютной истории.",
+    "Твоё имя — моё любимое слово на любом языке.",
+    "Любовь — единственное, что растёт, когда его отдаёшь.",
+    "С тобой даже будни становятся праздником.",
+    "Ты — мой самый красивый случайный совпадение.",
+    "Я не верю в судьбу, но рядом с тобой начинаю верить в чудо.",
+    "Твои «до скорого» — это единственное «пока», которое мне тяжело.",
+    "Лучшее, что со мной было, — это ты.",
+    "Любить тебя — как дышать: не замечаю, но не могу иначе.",
+    "Ты делаешь мою обычную жизнь сказкой.",
+    "В твоих глазах я нашёл то, чего не искал — себя спокойного.",
+    "Моё сердце выбрало тебя и не собирается передумывать."
+  ],
+
+  /* правда или действие */
+  truth: [
+    "Какое твоё самое тёплое воспоминание о нас?",
+    "Что ты почувствовала, когда мы впервые встретились?",
+    "О каком нашем моменте ты вспоминаешь перед сном?",
+    "Что в нём тебе нравится больше всего и почему?",
+    "О чём ты мечтаешь, глядя на наше будущее?",
+    "Какое его слово или жест трогает сильнее всего?",
+    "Что бы ты хотела, чтобы он узнал о тебе?",
+    "Какой наш день был бы идеальным в твоём воображении?",
+    "Что ты ценишь в отношениях больше всего?",
+    "Если бы можно было вспомнить одну секунду с ним — какую?",
+    "Что ты хотела бы, чтобы он делал чаще?",
+    "Каким ты видишь нас через год?",
+    "Что в тебе он принимает лучше всех?",
+    "Какое его качество вдохновляет тебя?",
+    "О чём ты стесняешься сказать, но хочешь?"
+  ],
+  dare: [
+    "Отправь ему голосовое «я тебя люблю» прямо сейчас 💬",
+    "Сделай ему комплимент, от которого покраснеешь 😊",
+    "Обними ближайшую подушку и представь, что это он 🤗",
+    "Спой куплет любимой песни вслух 🎤",
+    "Напиши ему, каким ты его видишь через 5 лет ✍️",
+    "Пришли ему сердечко и подмигни веб-камере 😉",
+    "Расскажи вслух 3 причины, почему он особенный 💗",
+    "Сделай смешное лицо и пошли ему фото 📸",
+    "Скажи вслух: «сегодня я горжусь нами» 🌟",
+    "Придумай наше общее прозвище прямо сейчас 💞",
+    "Потанцуй 20 секунд под любимую песню 💃",
+    "Напиши ему самое милое сообщение, какое сможешь ✨",
+    "Поцелуй ладонь и пошли ему «воздушный поцелуй» 💋",
+    "Расскажи, какое у нас будет свидание мечты 🎡",
+    "Сделай ему комплимент его смеху — он этого стоит 😄"
+  ],
+
+  /* строки для генератора стихов */
+  poemA: ["Ты — как утро в холодный день","В твоих глазах — целый май","Ты шепчешь тише, чем дождь","С тобой исчезает печаль","Ты — мой свет в сером окне","Люблю я каждый твой день"],
+  poemB: ["и сердце тает, как снег","и мир становится добрей","и время замирает вдруг","и счастье ближе, чем страх","и звёзды падают к ногам","и мы — как сказка без огня"],
+  poemC: ["ты просто будь со мной","ты улыбнись мне опять","ты — мой самый родной","ты учишь меня летать","ты — ответ на «зачем»","ты — моя тихая тень"],
+
+  /* подсказки для желаний */
+  wishSeeds: ["чтобы мы","чтобы каждый день","чтобы однажды","чтобы ты всегда","чтобы нам","чтобы вечером"]
+};
+
+/* =====================================================================
+   1.  УТИЛИТЫ
+   ===================================================================== */
+const $  = (id)=>document.getElementById(id);
+const rand = (a,b)=>a+Math.random()*(b-a);
+const randi = (a,b)=>Math.floor(rand(a,b+1));
+const pick = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('love_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('love_'+k, JSON.stringify(v)); }catch(e){} }
+};
+function toast(msg){
+  const box=$('toasts'); const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg; box.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(20px)'; }, 2200);
+  setTimeout(()=>t.remove(), 2800);
+}
+const reduceMotion = ()=>window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* применяем базовый конфиг к DOM */
+$('title').innerHTML = `Привет, ${CONFIG.herName}! <span class="wave">👋</span>`;
+$('avatar').textContent = CONFIG.avatar;
+$('letterBody').innerHTML = CONFIG.letter.map(p=>`<p>${p}</p>`).join('');
+$('letterSign').textContent = CONFIG.sign;
+$('letterPreview').textContent = CONFIG.letter.slice(0,3).join(' ');
+$('countdown').dataset.label = '';
+
+/* =====================================================================
+   2.  ЗВУКОВОЙ ДВИЖОК (Web Audio API, без файлов)
+   ===================================================================== */
+const Sound = (()=>{
+  let ctx=null, master=null, enabled = store.get('sound', true);
+  function ensure(){
+    if(!ctx){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) ctx=new AC(); }
+    if(ctx && ctx.state==='suspended') ctx.resume().catch(()=>{});
+    if(!master && ctx){ master=ctx.createGain(); master.gain.value=0.9; master.connect(ctx.destination); }
+    return ctx;
+  }
+  function tone(freq, when, dur, type='sine', vol=0.2){
+    const c=ensure(); if(!c||!enabled) return;
+    const o=c.createOscillator(), g=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(vol, when+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, when+dur);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when+dur+0.02);
+  }
+  function pop(pitch=1){
+    if(!enabled) return; const c=ensure(); if(!c) return; const now=c.currentTime;
+    const o=c.createOscillator(), g=c.createGain(); const base=480*pitch;
+    o.type='sine'; o.frequency.setValueAtTime(base,now);
+    o.frequency.exponentialRampToValueAtTime(base*1.9, now+0.08);
+    g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(0.22,now+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+0.18);
+    o.connect(g); g.connect(master); o.start(now); o.stop(now+0.2);
+    const cl=c.createOscillator(), cg=c.createGain();
+    cl.type='triangle'; cl.frequency.setValueAtTime(1700*pitch,now);
+    cl.frequency.exponentialRampToValueAtTime(560*pitch,now+0.03);
+    cg.gain.setValueAtTime(0.07,now); cg.gain.exponentialRampToValueAtTime(0.0001,now+0.04);
+    cl.connect(cg); cg.connect(master); cl.start(now); cl.stop(now+0.05);
+  }
+  function chime(notes=[523,659,784]){
+    if(!enabled) return; const c=ensure(); if(!c) return; const now=c.currentTime;
+    notes.forEach((f,i)=> tone(f, now+i*0.09, 0.4, 'sine', 0.16));
+  }
+  function sfx(name){
+    if(!enabled) return; const c=ensure(); if(!c) return; const now=c.currentTime;
+    if(name==='click') tone(660, now, 0.08, 'square', 0.08);
+    if(name==='win')  { chime([523,659,784,1046]); }
+    if(name==='lose') { tone(300, now, 0.3, 'sawtooth', 0.12); tone(200, now+0.12, 0.4, 'sawtooth', 0.12); }
+    if(name==='flip') tone(520, now, 0.06, 'triangle', 0.1);
+    if(name==='match'){ tone(880, now, 0.12, 'sine', 0.18); tone(1175, now+0.08, 0.14, 'sine', 0.16); }
+  }
+  return {
+    get enabled(){ return enabled; },
+    setEnabled(v){ enabled=v; store.set('sound',v); if(!v) Music.stop(); else ensure(); },
+    ensure, pop, chime, sfx,
+    get ctx(){ return ctx; }, get master(){ return master; }
+  };
+})();
+
+/* голос */
+const Voice = (()=>{
+  let enabled = store.get('voice', true);
+  function speak(text){
+    if(!enabled || !Sound.enabled) return;
+    if(!('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang='ru-RU'; u.rate=1; u.pitch=1.1; u.volume=0.9;
+      const vs=window.speechSynthesis.getVoices();
+      const ru=vs.find(v=>v.lang&&v.lang.startsWith('ru'));
+      if(ru) u.voice=ru;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  return { speak, get enabled(){return enabled;}, setEnabled(v){enabled=v;store.set('voice',v);} };
+})();
+
+/* =====================================================================
+   3.  ФОНОВАЯ МУЗЫКА (несколько сгенерированных треков)
+   ===================================================================== */
+const Music = (()=>{
+  // треки = прогрессии аккордов (MIDI). Каждый — мягкий луп.
+  const TRACKS = [
+    {name:"💞 Нежность", bpm:80, prog:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]},
+    {name:"🌸 Весна",    bpm:92, prog:[[60,64,67],[57,60,64],[65,69,72],[62,65,69]]},
+    {name:"🌙 Ночь",     bpm:68, prog:[[55,59,62],[50,53,57],[57,60,64],[52,55,59]]},
+    {name:"☀️ Утро",     bpm:100,prog:[[62,66,69],[59,62,66],[64,67,71],[57,60,64]]}
+  ];
+  let cur=0, on=false, timer=null, loopStart=0, step=0, loopDur=0, master=null;
+  const mf = m=>440*Math.pow(2,(m-69)/12);
+  function ensure(){
+    const c=Sound.ctx; if(!c) return null;
+    if(!master){ master=c.createGain(); master.gain.value=0; master.connect(c.destination); }
+    return master;
+  }
+  function arp(midi,when,dur,vol=0.5){
+    const c=Sound.ctx; if(!c) return; const f=mf(midi);
+    const o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,when);
+    g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(vol,when+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when+dur+0.05);
+  }
+  function bass(midi,when,dur,vol=0.4){
+    const c=Sound.ctx; if(!c) return; const f=mf(midi);
+    const o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,when);
+    g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(vol,when+0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when+dur+0.05);
+  }
+  function schedule(startAt){
+    const t=TRACKS[cur]; const sd=60/t.bpm/2; const chordSteps=8;
+    const totalSteps=chordSteps*4;
+    for(let i=0;i<totalSteps;i++){
+      const chord=t.prog[Math.floor(i/chordSteps)];
+      const note=chord[i%chord.length];
+      arp(note, startAt+i*sd, sd*1.6, 0.45);
+      arp(note+12, startAt+i*sd, sd*1.2, 0.12);
+    }
+    for(let c=0;c<4;c++) bass(t.prog[c][0]-12, startAt+c*chordSteps*sd, chordSteps*sd*0.9, 0.4);
+    return totalSteps*sd;
+  }
+  function start(){
+    if(on || !Sound.enabled) return;
+    const c=Sound.ensure(); if(!c) return;
+    on=true; const m=ensure(); if(!m) return;
+    const now=c.currentTime; m.gain.cancelScheduledValues(now);
+    m.gain.setValueAtTime(0.0001,now); m.gain.linearRampToValueAtTime(0.12, now+0.8);
+    loopStart=now+0.05; loopDur=schedule(loopStart);
+    timer=setInterval(()=>{
+      if(!on) return; const next=loopStart+loopDur;
+      if(next-c.currentTime < loopDur*1.5){ schedule(next); loopStart=next; }
+    }, 2000);
+    updateUI();
+  }
+  function stop(immediate=false){
+    if(!on) return; on=false; if(timer){ clearInterval(timer); timer=null; }
+    const c=Sound.ctx;
+    if(c && master){
+      const now=c.currentTime; master.gain.cancelScheduledValues(now);
+      if(immediate) master.gain.setValueAtTime(0.0001,now);
+      else { master.gain.setValueAtTime(master.gain.value||0.12,now); master.gain.linearRampToValueAtTime(0.0001,now+1); }
+    }
+    updateUI();
+  }
+  function toggle(){ if(on) stop(); else start(); }
+  function next(){ cur=(cur+1)%TRACKS.length; if(on){ stop(true); start(); } updateUI(); }
+  function prev(){ cur=(cur-1+TRACKS.length)%TRACKS.length; if(on){ stop(true); start(); } updateUI(); }
+  function updateUI(){
+    $('playBtn').textContent = on?'⏸':'▶️';
+    $('trackName').textContent = TRACKS[cur].name;
+  }
+  function tick(){
+    if(!on || !Sound.ctx) return;
+    const c=Sound.ctx; const pos=((c.currentTime-loopStart)%loopDur)/loopDur;
+    $('pbar').style.width = (pos*100)+'%';
+  }
+  setInterval(tick, 250);
+  return { start, stop, toggle, next, prev, updateUI, get on(){return on;} };
+})();
+
+/* =====================================================================
+   4.  ФОН: ЗВЁЗДЫ, БОКЕ, СЛЕД КУРСОРА, КОНФЕТТИ
+   ===================================================================== */
+const FX = (()=>{
+  // ---- звёзды ----
+  const sc=$('stars'), sx=sc.getContext('2d'); let stars=[];
+  function rs(){ sc.width=innerWidth; sc.height=innerHeight; stars=[];
+    const n=Math.round(innerWidth*innerHeight/9000);
+    for(let i=0;i<n;i++) stars.push({x:Math.random()*sc.width,y:Math.random()*sc.height,
+      r:Math.random()*1.4+0.2, a:Math.random(), s:Math.random()*0.02+0.005}); }
+  rs(); addEventListener('resize',rs);
+  function starsDraw(){
+    sx.clearRect(0,0,sc.width,sc.height);
+    for(const s of stars){ s.a+=s.s; const tw=(Math.sin(s.a)+1)/2;
+      sx.beginPath(); sx.fillStyle=`rgba(255,255,255,${0.2+tw*0.7})`;
+      sx.arc(s.x,s.y,s.r,0,7); sx.fill(); }
+    requestAnimationFrame(starsDraw);
+  }
+  starsDraw();
+
+  // ---- боке ----
+  const bc=$('bokeh'), bx=bc.getContext('2d'); let parts=[];
+  const COL=['rgba(255,140,170,','rgba(255,182,193,','rgba(200,155,255,','rgba(255,212,121,'];
+  function rb(){ bc.width=innerWidth; bc.height=innerHeight; parts=[];
+    for(let i=0;i<46;i++) parts.push({x:Math.random()*bc.width,y:Math.random()*bc.height,
+      r:1+Math.random()*3.2, sp:0.2+Math.random()*0.7, a:0.15+Math.random()*0.5,
+      c:COL[i%COL.length], ph:Math.random()*7}); }
+  rb(); addEventListener('resize',rb);
+  function bokehDraw(){
+    bx.clearRect(0,0,bc.width,bc.height);
+    for(const p of parts){ p.y-=p.sp; p.ph+=0.01; p.x+=Math.sin(p.ph)*0.3;
+      if(p.y<-10){ p.y=bc.height+10; p.x=Math.random()*bc.width; }
+      bx.beginPath(); bx.fillStyle=p.c+p.a+')';
+      bx.shadowColor=p.c+'0.8)'; bx.shadowBlur=12;
+      bx.arc(p.x,p.y,p.r,0,7); bx.fill(); }
+    bx.shadowBlur=0; requestAnimationFrame(bokehDraw);
+  }
+  bokehDraw();
+
+  // ---- след курсора (сердечки) ----
+  const tc=$('trail'), tx=tc.getContext('2d'); let trail=[], trailOn=store.get('trail',true);
+  function rt(){ tc.width=innerWidth; tc.height=innerHeight; }
+  rt(); addEventListener('resize',rt);
+  const TRAIL_EMOJI=['💗','💖','✨','💕'];
+  function pushTrail(x,y){ if(!trailOn) return;
+    trail.push({x,y,txt:pick(TRAIL_EMOJI),life:1,vy:rand(-0.4,-1.2),vx:rand(-0.4,0.4),sz:rand(14,24),rot:rand(-0.3,0.3)}); }
+  addEventListener('pointermove',e=>{ if(Math.random()<0.5) pushTrail(e.clientX,e.clientY); });
+  function trailDraw(){
+    tx.clearRect(0,0,tc.width,tc.height);
+    for(let i=trail.length-1;i>=0;i--){ const b=trail[i];
+      b.x+=b.vx; b.y+=b.vy; b.life-=0.02;
+      if(b.life<=0){ trail.splice(i,1); continue; }
+      tx.globalAlpha=Math.max(0,b.life); tx.save();
+      tx.translate(b.x,b.y); tx.rotate(b.rot);
+      tx.font=b.sz+'px serif'; tx.fillText(b.txt,-b.sz/2,b.sz/3); tx.restore(); }
+    tx.globalAlpha=1; requestAnimationFrame(trailDraw);
+  }
+  trailDraw();
+  function setTrail(v){ trailOn=v; store.set('trail',v); if(!v) trail=[]; }
+
+  // ---- конфетти и сердечные взрывы ----
+  const fc=$('fx'), fx2=fc.getContext('2d'); let FW,FH,bits=[];
+  function rf(){ FW=fc.width=innerWidth; FH=fc.height=innerHeight; }
+  rf(); addEventListener('resize',rf);
+  const CONF=['#ff5e8a','#ffd479','#c89bff','#ff9eb5','#7ee8c9','#fff'];
+  function confetti(x,y,count=120){
+    for(let i=0;i<count;i++){ const a=Math.random()*7, sp=2+Math.random()*7;
+      bits.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,g:0.12+Math.random()*0.08,
+        size:5+Math.random()*7,rot:Math.random()*7,vr:(Math.random()-0.5)*0.3,
+        col:CONF[i%CONF.length],life:1,decay:0.008+Math.random()*0.01,shape:Math.random()<0.5?'r':'c'}); }
+  }
+  function hearts(x,y,count=40){
+    const H=['❤️','💖','💕','💗','💝'];
+    for(let i=0;i<count;i++){ const a=Math.random()*7, sp=1.5+Math.random()*6;
+      bits.push({x,y,emoji:true,txt:H[i%H.length],vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,
+        g:0.05+Math.random()*0.05,size:16+Math.random()*20,life:1,
+        decay:0.006+Math.random()*0.008,rot:(Math.random()-0.5)*0.4,vr:(Math.random()-0.5)*0.1}); }
+  }
+  let last=performance.now();
+  function fxDraw(now){
+    const dt=Math.min(2,(now-last)/16.7); last=now;
+    fx2.clearRect(0,0,FW,FH);
+    for(let i=bits.length-1;i>=0;i--){ const b=bits[i];
+      b.vy+=b.g*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.rot+=(b.vr||0)*dt; b.life-=b.decay*dt;
+      if(b.life<=0||b.y>FH+60){ bits.splice(i,1); continue; }
+      fx2.globalAlpha=Math.max(0,b.life);
+      if(b.emoji){ fx2.save(); fx2.translate(b.x,b.y); fx2.rotate(b.rot);
+        fx2.font=b.size+'px serif'; fx2.fillText(b.txt,-b.size/2,b.size/3); fx2.restore(); }
+      else { fx2.save(); fx2.translate(b.x,b.y); fx2.rotate(b.rot); fx2.fillStyle=b.col;
+        if(b.shape==='r') fx2.fillRect(-b.size/2,-b.size/2,b.size,b.size*0.6);
+        else { fx2.beginPath(); fx2.arc(0,0,b.size/2,0,7); fx2.fill(); } fx2.restore(); }
+    }
+    fx2.globalAlpha=1; requestAnimationFrame(fxDraw);
+  }
+  requestAnimationFrame(fxDraw);
+
+  return { confetti, hearts, setTrail };
+})();
+
+/* плавающие эмодзи-сердечки (DOM) */
+function spawnHeartDOM(){
+  const h=document.createElement('div'); h.className='heart-bg';
+  h.textContent=pick(['❤️','💕','💖','💗','✨','🌸','💝']);
+  h.style.left=Math.random()*100+'vw';
+  h.style.fontSize=(20+Math.random()*26)+'px';
+  h.style.animationDuration=(7+Math.random()*6)+'s';
+  document.body.appendChild(h); setTimeout(()=>h.remove(),13000);
+}
+setInterval(spawnHeartDOM,480);
+for(let i=0;i<6;i++) setTimeout(spawnHeartDOM,i*250);
+
+/* =====================================================================
+   5.  ПЕЧАТНАЯ МАШИНКА
+   ===================================================================== */
+let typingTimer=null;
+function typeWrite(el, text, speed=26, done){
+  if(typingTimer) clearInterval(typingTimer);
+  el.textContent=''; let i=0;
+  typingTimer=setInterval(()=>{
+    el.textContent=text.slice(0,++i);
+    if(i>=text.length){ clearInterval(typingTimer); typingTimer=null; if(done) done(); }
+  }, speed);
+}
+
+/* =====================================================================
+   6.  ГЛАВНЫЙ ОБЪЕКТ ПРИЛОЖЕНИЯ
+   ===================================================================== */
+const App = (()=>{
+  let cIdx=0, rIdx=-1, allReasonsShown=false, favs=store.get('favs',[]);
+
+  /* ---------- навигация ---------- */
+  function go(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    $(id).classList.add('active');
+    document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active', b.dataset.target===id));
+    Sound.sfx('click');
+    if(id==='screen-gallery') buildGallery();
+    if(id==='screen-story') buildStory();
+    if(id==='screen-reasons') buildReasons();
+    if(id==='screen-settings') syncSettings();
+    if(id==='screen-fun') buildWheel();
+  }
+
+  /* ---------- комплименты ---------- */
+  function compliment(target){
+    Sound.ensure(); Sound.pop(1.1);
+    cIdx=(cIdx+1)%CONFIG.compliments.length;
+    const text=CONFIG.compliments[cIdx];
+    if(target===2){ typeWrite($('cText2'),text,24); }
+    else { typeWrite($('complimentText'),text,26); }
+  }
+  function favCompliment(){
+    const t=$('cText2').textContent||CONFIG.compliments[cIdx];
+    if(!t) return toast('Сначала напечатай комплимент 💬');
+    if(favs.includes(t)) return toast('Уже в избранном ❤️');
+    favs.push(t); store.set('favs',favs); renderFavs(); Sound.chime([659,784]);
+    FX.confetti(innerWidth/2, innerHeight*0.4, 40); toast('Добавлено в избранное 💖');
+  }
+  function renderFavs(){
+    const box=$('favList'); box.innerHTML='';
+    favs.forEach((f,i)=>{
+      const c=document.createElement('div'); c.className='fav-chip';
+      c.innerHTML=`<span>${f}</span><span onclick="App.delFav(${i})">✕</span>`;
+      box.appendChild(c);
+    });
+  }
+  function delFav(i){ favs.splice(i,1); store.set('favs',favs); renderFavs(); }
+
+  /* ---------- шутки ---------- */
+  function joke(){
+    Sound.ensure(); const j=pick(CONFIG.jokes);
+    typeWrite($('complimentText'), j, 18);
+    Sound.chime([392,330,392]);
+    Voice.speak(j);
+  }
+
+  /* ---------- причины ---------- */
+  function buildReasons(){
+    const wrap=$('reasonsWrap');
+    if(allReasonsShown){ wrap.style.display='block'; return; }
+    wrap.innerHTML=''; wrap.style.display='none';
+  }
+  function randomReason(){
+    Sound.ensure();
+    const card=$('reasonCard');
+    rIdx=(rIdx+1)%CONFIG.reasons.length;
+    card.style.display='block'; card.style.animation='none'; void card.offsetWidth; card.style.animation='';
+    typeWrite(card, CONFIG.reasons[rIdx], 22);
+    Sound.chime([523,659,784,1046]);
+    FX.confetti(innerWidth/2, innerHeight*0.4, 50);
+  }
+  function toggleAllReasons(){
+    allReasonsShown=!allReasonsShown;
+    const wrap=$('reasonsWrap'); const card=$('reasonCard');
+    if(allReasonsShown){
+      card.style.display='none';
+      wrap.style.display='block';
+      wrap.innerHTML=CONFIG.reasons.map((r,i)=>
+        `<div class="reason-card" style="display:block;animation-delay:${i*0.05}s">${i+1}. ${r}</div>`).join('');
+      Sound.win&&Music.start();
+    } else { wrap.style.display='none'; wrap.innerHTML=''; }
+  }
+
+  /* ---------- галерея ---------- */
+  function buildGallery(){
+    const g=$('gallery'); if(g.dataset.built) return; g.dataset.built='1';
+    g.innerHTML=CONFIG.gallery.map((it,i)=>{
+      const rot=(i%2?1:-1)*(1+Math.random()*2);
+      return `<div class="polaroid" style="--rot:${rot}deg;--g1:${it.g1};--g2:${it.g2}" onclick="App.openLightbox(${i})">
+        <div class="ph">${it.emoji}</div><div class="cap">${it.cap}</div></div>`;
+    }).join('');
+  }
+  function openLightbox(i){
+    const it=CONFIG.gallery[i];
+    $('lbPh').textContent=it.emoji;
+    $('lbPh').style.setProperty('--g1',it.g1); $('lbPh').style.setProperty('--g2',it.g2);
+    $('lbCap').textContent=it.cap;
+    $('lightbox').classList.add('active'); Sound.pop(1.2);
+  }
+  function closeLightbox(){ $('lightbox').classList.remove('active'); }
+
+  /* ---------- письмо ---------- */
+  function openLetter(){ Sound.ensure(); Sound.chime([523,659,784]); $('letterOverlay').classList.add('active'); }
+  function closeLetter(){ $('letterOverlay').classList.remove('active'); Sound.pop(1); }
+
+  /* ---------- таймеры ---------- */
+  const metDate=new Date(CONFIG.metDate), startDate=new Date(CONFIG.startDate);
+  function fmt(diff){
+    diff=Math.max(0,diff);
+    const mins=Math.floor(diff/60000)%60, hours=Math.floor(diff/3600000)%24;
+    const dT=Math.floor(diff/86400000);
+    const years=Math.floor(dT/365), months=Math.floor((dT%365)/30), days=dT%30;
+    let t=''; if(years) t+=years+' г. '; if(months||years) t+=months+' мес. '; t+=days+' д.';
+    return `${t} ${hours} ч. ${mins} мин.`;
+  }
+  function updateTimers(){
+    const now=new Date();
+    $('time').textContent=fmt(now-startDate);
+    $('timeMet').textContent=fmt(now-metDate);
+    // обратный отсчёт до следующего «месячия»
+    const months=CONFIG.anniversaryMonths||1;
+    const next=new Date(startDate);
+    while(next<=now) next.setMonth(next.getMonth()+months);
+    const left=next-now;
+    const dd=Math.floor(left/86400000), hh=Math.floor(left/3600000)%24, mm=Math.floor(left/60000)%60;
+    $('countdown').innerHTML=`💍 До нашего месяца вместе: `+
+      `<span class="cd-num">${dd}</span>д <span class="cd-num">${hh}</span>ч <span class="cd-num">${mm}</span>м`;
+  }
+
+  /* ---------- таймлайн ---------- */
+  function buildStory(){
+    const tl=$('timeline'); if(tl.dataset.built) return; tl.dataset.built='1';
+    tl.innerHTML=CONFIG.story.map(s=>
+      `<div class="tl-item"><div class="tl-date">${s.date}</div>
+       <div class="tl-title">${s.title}</div><div class="tl-text">${s.text}</div></div>`).join('');
+  }
+
+  /* ---------- гадание ---------- */
+  function fortune(){
+    const orb=$('fortuneOrb'), txt=$('fortuneText');
+    orb.classList.remove('spin'); void orb.offsetWidth; orb.classList.add('spin');
+    Sound.chime([523,659,784]);
+    txt.textContent='Шар шепчет что-то милое…';
+    setTimeout(()=>{ const f=pick(CONFIG.fortunes); typeWrite(txt,f,30); FX.hearts(innerWidth/2,innerHeight/2,24); }, 800);
+  }
+
+  /* ---------- объятие ---------- */
+  function hug(){
+    Sound.ensure(); Sound.win();
+    FX.confetti(innerWidth/2, innerHeight*0.35, 160);
+    FX.hearts(innerWidth/2, innerHeight*0.45, 50);
+    const msg=document.createElement('div'); msg.className='hug-msg';
+    msg.textContent='🤗 Обнимаю тебя крепко-крепко…';
+    document.body.appendChild(msg);
+    requestAnimationFrame(()=>{ msg.style.transform='translate(-50%,-50%) scale(1)'; msg.style.opacity='1'; });
+    setTimeout(()=>{ msg.style.opacity='0'; msg.style.transform='translate(-50%,-50%) scale(.8)'; },2200);
+    setTimeout(()=>msg.remove(),2900);
+    Voice.speak('Обнимаю тебя крепко-крепко, я тебя очень люблю');
+    if(Sound.enabled) Music.start();
+  }
+
+  /* ---------- звук / настройки ---------- */
+  function toggleSoundSwitch(){
+    const on=!Sound.enabled; Sound.setEnabled(on);
+    $('swSound').classList.toggle('on',on);
+    $('soundToggle').classList.toggle('off',!on);
+    $('soundToggle').textContent=on?'🔊':'🔇';
+    if(on){ Sound.pop(1); Music.start(); } else { Music.stop(); }
+    toast(on?'Звук включён 🔊':'Звук выключен 🔇');
+  }
+  function toggleGameSound(){
+    const on=!Sound.enabled; Sound.setEnabled(on);
+    $('soundToggle').classList.toggle('off',!on);
+    $('soundToggle').textContent=on?'🔊':'🔇';
+    $('swSound').classList.toggle('on',on);
+    if(on){ Sound.pop(1); } else { Music.stop(); }
+  }
+  function toggleMotion(){
+    const on=!$('swMotion').classList.contains('on');
+    $('swMotion').classList.toggle('on',on); store.set('motion',on);
+    document.documentElement.style.setProperty('--reduce','');
+    toast(on?'Анимация включена ✨':'Анимация упрощена');
+  }
+  function toggleVoice(){ const on=!Voice.enabled; Voice.setEnabled(on); $('swVoice').classList.toggle('on',on); toast(on?'Озвучка вкл 💬':'Озвучка выкл'); }
+  function toggleTrail(){ const on=!$('swTrail').classList.contains('on'); $('swTrail').classList.toggle('on',on); FX.setTrail(on); toast(on?'След включён 💗':'След выключен'); }
+  function syncSettings(){
+    $('swSound').classList.toggle('on',Sound.enabled);
+    $('swMotion').classList.toggle('on',store.get('motion',true));
+    $('swVoice').classList.toggle('on',Voice.enabled);
+    $('swTrail').classList.toggle('on',store.get('trail',true));
+    $('soundToggle').classList.toggle('off',!Sound.enabled);
+    $('soundToggle').textContent=Sound.enabled?'🔊':'🔇';
+  }
+  function resetProgress(){
+    ['favs','best-catch','best-mem','quiz-score'].forEach(k=>localStorage.removeItem('love_'+k));
+    favs=[]; renderFavs(); toast('Прогресс сброшен 🗑');
+  }
+
+  /* ---------- музыка (плеер) ---------- */
+  function togglePlay(){ if(Sound.enabled){ Music.toggle(); } else { toast('Сначала включи звук 🔊'); } }
+  function nextTrack(){ Music.next(); }
+  function prevTrack(){ Music.prev(); }
+
+  /* ---------- ИГРЫ: переключение ---------- */
+  function switchGame(name){
+    document.querySelectorAll('.game-tab').forEach(t=>t.classList.toggle('active',t.dataset.game===name));
+    document.querySelectorAll('.game-stage').forEach(s=>s.classList.remove('active'));
+    $('stage-'+name).classList.add('active'); Sound.sfx('click');
+  }
+
+  /* ====== ИГРА 1: ПОЙМАЙ СЕРДЕЧКО ====== */
+  const GAME_DUR=20, BASE_LIFE=1150, SPAWN_BASE=620;
+  let score=0,timeLeft=GAME_DUR,running=false,spawnT=null,countT=null,combo=0,lastCatch=0;
+  const hTimeouts=new Set();
+  const overlay=$('gameOverlay'), field=$('gameField'), scoreEl=$('score'),
+        timeEl=$('gameTime'), resultEl=$('gameResult'), startBtn=$('startBtn'),
+        comboEl=$('combo'), levelFill=$('levelFill');
+  function bestCatch(){ return parseInt(store.get('best-catch',0),10); }
+  function openGame(){ overlay.classList.add('active'); resetCatch(); Sound.ensure(); }
+  function closeGame(){ stopCatch(); Music.stop(); overlay.classList.remove('active'); }
+  function resetCatch(){
+    stopCatch(); score=0; timeLeft=GAME_DUR; combo=0; lastCatch=0;
+    scoreEl.textContent='0'; timeEl.textContent=GAME_DUR; comboEl.textContent='';
+    levelFill.style.width='0%'; resultEl.style.display='none';
+    startBtn.style.display='inline-block'; startBtn.textContent='▶️ Старт'; field.innerHTML='';
+  }
+  function stopCatch(){
+    running=false; if(spawnT){clearInterval(spawnT);spawnT=null;} if(countT){clearInterval(countT);countT=null;}
+    hTimeouts.forEach(t=>clearTimeout(t)); hTimeouts.clear();
+  }
+  function startCatch(){
+    resetCatch(); Sound.ensure(); startBtn.style.display='none'; running=true;
+    Sound.win(); Music.start();
+    spawnHeart(); spawnT=setInterval(spawnHeart,SPAWN_BASE);
+    countT=setInterval(()=>{ timeLeft--; timeEl.textContent=timeLeft; if(timeLeft<=0) endCatch(); },1000);
+  }
+  function spawnHeart(){
+    if(!running) return;
+    const h=document.createElement('div'); h.className='game-heart';
+    h.textContent=pick(['💖','❤️','💕','💗','💘','💝']);
+    const fw=field.clientWidth, fh=field.clientHeight, size=44;
+    h.style.left=Math.random()*(fw-size)+'px'; h.style.top=Math.random()*(fh-size)+'px';
+    const life=Math.max(550, BASE_LIFE - score*22);
+    const onClick=(e)=>{ e.stopPropagation(); if(!running) return;
+      const now=performance.now();
+      if(now-lastCatch<900) combo++; else combo=1; lastCatch=now;
+      score+=combo; scoreEl.textContent=score;
+      if(combo>1){ comboEl.textContent='🔥 Комбо x'+combo+'!'; comboEl.classList.add('pop');
+        setTimeout(()=>comboEl.classList.remove('pop'),150); } else comboEl.textContent='';
+      levelFill.style.width=Math.min(100,score*3)+'%';
+      showFloat(h,'+'+(combo>1?combo:1)); Sound.pop(1+Math.min(score,12)*0.03);
+      h.remove(); clearTimeout(lt); hTimeouts.delete(lt);
+    };
+    h.addEventListener('click',onClick);
+    h.addEventListener('touchstart',onClick,{passive:true});
+    const lt=setTimeout(()=>{ h.remove(); hTimeouts.delete(lt); },life);
+    hTimeouts.add(lt); field.appendChild(h);
+  }
+  function showFloat(el,t){ const f=document.createElement('div'); f.className='game-float'; f.textContent=t;
+    f.style.left=el.style.left; f.style.top=el.style.top; field.appendChild(f); setTimeout(()=>f.remove(),850); }
+  function endCatch(){
+    stopCatch(); Music.stop(); field.innerHTML='';
+    let msg,best=bestCatch();
+    if(score>best){ best=score; store.set('best-catch',best); }
+    if(score>=30) msg=`🏆 ${score} сердечек! Ты чемпионка по ловле моего сердца! Я весь твой 💘`;
+    else if(score>=18) msg=`😍 ${score} сердечек! Быстрые руки — горячее сердце. Впечатлён!`;
+    else if(score>=10) msg=`💕 ${score} сердечек! Отличный результат — почти как твая улыбка.`;
+    else if(score>=1) msg=`😊 ${score} сердечек! Главное — что ты играла. Давай ещё? 😉`;
+    else msg=`🙈 Ноль? Зато я всё равно влюблён. Попробуй ещё раз!`;
+    resultEl.innerHTML=`${msg}<br><span class="best">🏅 Твой рекорд: ${best}</span>`;
+    resultEl.style.display='block'; startBtn.textContent='🔄 Ещё раз'; startBtn.style.display='inline-block';
+    Sound.win(); Voice.speak(voiceFor(score)); FX.confetti(innerWidth/2,innerHeight*0.5,80);
+  }
+  function voiceFor(s){ if(s>=30)return`Ого! ${s} сердечек! Ты чемпионка!`;
+    if(s>=18)return`Отлично! ${s} сердечек!`; if(s>=10)return`${s} сердечек! Отличный результат!`;
+    if(s>=1)return`${s} сердечек! Попробуй ещё раз!`; return`Ноль! Но я всё равно влюблён!`; }
+
+  /* ====== ИГРА 2: НАЙДИ ПАРУ ====== */
+  let memItems=[], memFlipped=[], memLock=false, memPairs=0, memMoves=0;
+  const MEM_EMOJI=['💖','🌸','⭐','🍓','🐱','🌈','🍩','🦄'];
+  function startMemory(){
+    const board=$('memBoard'); board.style.display='grid'; board.innerHTML='';
+    $('memHint').textContent='Переворачивай карточки и ищи одинаковые эмодзи.';
+    const set=MEM_EMOJI.slice(0,8); let deck=[...set,...set].sort(()=>Math.random()-0.5);
+    memItems=deck; memFlipped=[]; memLock=false; memPairs=0; memMoves=0;
+    deck.forEach((e,i)=>{
+      const c=document.createElement('div'); c.className='mem-card'; c.dataset.i=i; c.dataset.v=e;
+      c.innerHTML=`<span class="face">${e}</span><span class="back">❤️</span>`;
+      c.onclick=()=>flipMem(c); board.appendChild(c);
+    });
+  }
+  function flipMem(c){
+    if(memLock) return; if(c.classList.contains('flipped')||c.classList.contains('matched')) return;
+    c.classList.add('flipped'); Sound.sfx('flip'); memFlipped.push(c);
+    if(memFlipped.length===2){
+      memMoves++; memLock=true;
+      const [a,b]=memFlipped;
+      if(a.dataset.v===b.dataset.v){ a.classList.add('matched'); b.classList.add('matched');
+        Sound.sfx('match'); memPairs++; memFlipped=[]; memLock=false;
+        if(memPairs===8){ setTimeout(()=>memWin(),400); } }
+      else { setTimeout(()=>{ a.classList.remove('flipped'); b.classList.remove('flipped');
+        memFlipped=[]; memLock=false; }, 750); }
+    }
+  }
+  function memWin(){
+    const best=store.get('best-mem',999); if(memMoves<best) store.set('best-mem',memMoves);
+    $('memHint').innerHTML=`🎉 Победа за ${memMoves} ходов! `+
+      (memMoves< (best===999?memMoves:best) ? '🏅 Новый рекорд!' : `Рекорд: ${best}`);
+    Sound.win(); FX.confetti(innerWidth/2,innerHeight*0.5,120);
+    Voice.speak('Молодец, ты нашла все пары!');
+  }
+
+  /* ====== ИГРА 3: ТЕСТ ====== */
+  let qIdx=0, qRight=0;
+  function startQuiz(){
+    const w=$('quizWrap'); w.style.display='block'; qIdx=0; qRight=0; renderQuiz();
+  }
+  function renderQuiz(){
+    const w=$('quizWrap'); const q=CONFIG.quiz[qIdx];
+    w.innerHTML=`
+      <div class="quiz-progress"><div class="fill" style="width:${qIdx/CONFIG.quiz.length*100}%"></div></div>
+      <div class="quiz-q">${qIdx+1}. ${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="App.answerQuiz(${i})">${o}</button>`).join('')}
+      </div>`;
+    Sound.sfx('click');
+  }
+  function answerQuiz(i){
+    const q=CONFIG.quiz[qIdx]; const opts=w().querySelectorAll('.quiz-opt');
+    opts.forEach(o=>o.onclick=null);
+    if(i===q.correct){ opts[i].classList.add('correct'); qRight++; Sound.sfx('match'); }
+    else { opts[i].classList.add('wrong'); opts[q.correct].classList.add('correct'); Sound.sfx('lose'); }
+    setTimeout(()=>{ qIdx++; if(qIdx<CONFIG.quiz.length) renderQuiz(); else quizEnd(); }, 900);
+  }
+  function w(){ return $('quizWrap'); }
+  function quizEnd(){
+    const total=CONFIG.quiz.length;
+    store.set('quiz-score',qRight);
+    $('quizWrap').innerHTML=`<div class="quiz-q">💞 Твой результат: ${qRight} из ${total}</div>
+      <p class="muted">${qRight===total?'Ты идеально меня знаешь! 💖':qRight>=total/2?'Мы хорошо понимаем друг друга 😊':'Давай узнавать ближе — это весело! 💕'}</p>
+      <button class="btn game" onclick="App.startQuiz()">🔄 Ещё раз</button>`;
+    Sound.win(); FX.hearts(innerWidth/2,innerHeight*0.5,30);
+    Voice.speak(`Твой результат ${qRight} из ${total}`);
+  }
+
+  /* ---------- секрет по клику на аватар ---------- */
+  let secretShown=false;
+  function avatarClick(){
+    Sound.ensure(); Sound.pop(1.2);
+    const s=$('secret');
+    if(!secretShown){ s.style.display='block'; secretShown=true; s.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    else { s.style.display='none'; secretShown=false; }
+  }
+
+  /* ---------- инициализация ---------- */
+  function init(){
+    renderFavs();
+    $('avatar').addEventListener('click',avatarClick);
+    // первый жест — «разбудить» аудио
+    addEventListener('pointerdown',()=>Sound.ensure(),{once:true});
+    // клик по фону — сердечки
+    document.body.addEventListener('click',(e)=>{
+      if(e.target.closest('.card,.panel,.dock,.player,.btn,.mem-card,.polaroid,.fortune-orb,.game-heart')) return;
+      FX.hearts(e.clientX,e.clientY,6);
+    });
+    // пасхалка: конами-код
+    let keys=[]; const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+    addEventListener('keydown',e=>{ keys.push(e.key); keys=keys.slice(-KONAMI.length);
+      if(keys.join(',')===KONAMI.join(',')){ FX.confetti(innerWidth/2,innerHeight/2,200); FX.hearts(innerWidth/2,innerHeight/2,80);
+        Sound.win(); toast('🌟 Секрет открыт! Ты волшебница 💖'); } });
+    // клик вне оверлеев — закрывать
+    $('letterOverlay').addEventListener('click',e=>{ if(e.target.id==='letterOverlay') closeLetter(); });
+    $('lightbox').addEventListener('click',e=>{ if(e.target.id==='lightbox') closeLightbox(); });
+    overlay.addEventListener('click',e=>{ if(e.target===overlay) closeGame(); });
+    buildWheel(); renderWishes(); quote(0); startWords();
+    updateTimers(); setInterval(updateTimers,30000);
+    // авто-комплимент на старте
+    setTimeout(()=>compliment(),700);
+  }
+
+  /* ---------- ЕЩЁ: мини-фичи ---------- */
+  function calcLove(){
+    const a=($('calcA').value||'').trim().toLowerCase(), b=($('calcB').value||'').trim().toLowerCase();
+    if(!a||!b){ toast('Введи оба имени 💕'); return; }
+    let h=0; const s=[a,b].sort().join('+');
+    for(const ch of s) h=(h*31+ch.charCodeAt(0))>>>0;
+    const pct=70+(h%31); // 70–100, чтобы было мило
+    $('calcRing').style.strokeDashoffset=540.4*(1-pct/100);
+    let n=0; const el=$('calcPct'); clearInterval(el._t);
+    el._t=setInterval(()=>{ n+=2; if(n>=pct){ n=pct; clearInterval(el._t); } el.textContent=n+'%'; },30);
+    const msg = pct>=95?'Почти идеально! Вы созданы друг для друга 💞':pct>=85?'Очень сильная химия 🔥':'Тёплая, настоящая связь 💗';
+    $('calcMsg').textContent=msg; Sound.chime([523,659,784]); FX.hearts(innerWidth/2,innerHeight/3,30);
+  }
+
+  function loadWishes(){ return store.get('wishes',[]); }
+  function renderWishes(){
+    const w=loadWishes(); const sky=$('wishSky'); sky.innerHTML='';
+    const emo=['⭐','🌟','✨','💫'];
+    w.forEach((x,i)=>{
+      const s=document.createElement('div'); s.className='wish-star';
+      s.textContent=emo[i%emo.length]; s.style.left=(x.x)+'%'; s.style.top=(x.y)+'%';
+      s.style.animationDelay=(i*0.3)+'s'; s.title=x.t;
+      s.onclick=()=>{ toast('🌠 '+x.t); Sound.pop(1.3); };
+      sky.appendChild(s);
+    });
+    $('wishList').innerHTML = w.length ? w.slice().reverse().map(x=>`<div class="wish-item"><span>⭐ ${escapeHtml(x.t)}</span></div>`).join('')
+                                       : '<div class="wish-item">Пока нет желаний — загадай первое ✨</div>';
+  }
+  function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function addWish(){
+    const t=($('wishText').value||'').trim();
+    if(!t){ toast('Напиши желание ✍️'); return; }
+    const w=loadWishes(); w.push({t, x:randi(8,88), y:randi(10,80)});
+    store.set('wishes',w.slice(-40)); $('wishText').value='';
+    renderWishes(); Sound.win(); FX.confetti(innerWidth/2,innerHeight/2,60);
+    Voice.speak('Желание загадано');
+  }
+
+  function tod(type){
+    const list = type==='truth'?CONFIG.truth:CONFIG.dare;
+    $('todCard').textContent = pick(list);
+    $('todType').innerHTML = type==='truth'?'<span class="tod-type truth">🤍 Правда</span>':'<span class="tod-type dare">🔥 Действие</span>';
+    Sound.pop(1.1);
+  }
+
+  const WHEEL=[
+    {t:'💋 Поцелуй 10 секунд', c:'#ffd3e0'},{t:'🤗 Объятия 5 минут', c:'#c8b6ff'},
+    {t:'🍫 Сладкое от меня', c:'#ffe0b5'},{t:'🎬 Вечер фильма', c:'#a0e7ff'},
+    {t:'💃 Танец на кухне', c:'#ffb6c1'},{t:'💌 Признание дня', c:'#b8c0ff'},
+    {t:'🎁 Маленький сюрприз', c:'#ffc6ff'},{t:'🌙 Ночная прогулка', c:'#a0e7ff'}
+  ];
+  let wheelAngle=0, spinning=false;
+  function buildWheel(){
+    const seg=360/WHEEL.length;
+    $('wheel').style.background='conic-gradient('+WHEEL.map((w,i)=>`${w.c} ${i*seg}deg ${(i+1)*seg}deg`).join(',')+')';
+    $('wheel').innerHTML=WHEEL.map((w,i)=>`<div style="position:absolute;inset:0;transform:rotate(${i*seg+seg/2}deg);text-align:center;padding-top:6px;font-size:12px;font-weight:700;color:#7a1b3d"><span style="display:inline-block;margin-top:14px;width:90px">${w.t}</span></div>`).join('');
+  }
+  function spinWheel(){
+    if(spinning) return; spinning=true; Sound.sfx('click');
+    const seg=360/WHEEL.length, idx=randi(0,WHEEL.length-1);
+    const target=360*6 + (360 - (idx*seg + seg/2));
+    wheelAngle += target - (wheelAngle % 360);
+    $('wheel').style.transform='rotate('+wheelAngle+'deg)';
+    $('wheelResult').textContent='…';
+    setTimeout(()=>{
+      spinning=false; $('wheelResult').textContent='Сегодня: '+WHEEL[idx].t+' 🎉';
+      Sound.win(); FX.confetti(innerWidth/2,innerHeight/2,90);
+    },4100);
+  }
+
+  let quoteIdx=-1;
+  function quote(d){
+    const q=CONFIG.loveQuotes; if(!q.length) return;
+    if(d===0) quoteIdx=randi(0,q.length-1); else quoteIdx=(quoteIdx+d+q.length)%q.length;
+    if(quoteIdx<0) quoteIdx=randi(0,q.length-1);
+    $('quoteBox').textContent='«'+q[quoteIdx]+'»'; Sound.pop(1);
+  }
+
+  function poem(){
+    const A=CONFIG.poemA,B=CONFIG.poemB,C=CONFIG.poemC;
+    const lines=[pick(A),pick(B),pick(C),pick(A)];
+    $('poemBox').textContent=lines.join('\n'); Sound.pop(1.2); FX.hearts(innerWidth/2,innerHeight/2,20);
+  }
+
+  /* собери признание */
+  let wordTarget=[], wordBuilt=[];
+  function startWords(){
+    wordTarget='Ты моя самая любимая'.split(' ');
+    const shuffled=wordTarget.map((w,i)=>({w,i})).sort(()=>Math.random()-0.5);
+    wordBuilt=[];
+    $('wordBuilt').innerHTML='&nbsp;';
+    $('wordPieces').innerHTML=shuffled.map(o=>`<button class="word-piece" data-i="${o.i}" data-w="${escapeHtml(o.w)}">${escapeHtml(o.w)}</button>`).join('');
+    $('wordPieces').querySelectorAll('.word-piece').forEach(b=>b.onclick=()=>{
+      const idx=+b.dataset.i;
+      if(idx!==wordBuilt.length){ Sound.sfx('click'); toast('Не то слово 🙈'); return; }
+      wordBuilt.push(b.dataset.w); b.classList.add('used'); Sound.pop(1+wordBuilt.length*0.1);
+      $('wordBuilt').textContent=wordBuilt.join(' ');
+      if(wordBuilt.length===wordTarget.length){ Sound.win(); FX.confetti(innerWidth/2,innerHeight/2,120); toast('💖 Признание собрано!'); Voice.speak('Ты моя самая любимая'); }
+    });
+  }
+
+  /* реакция */
+  let reactScore=0, reactLeft=20, reactT=null, reactSpawn=null;
+  function startReact(){
+    if(reactT) return;
+    const field=$('reactField'); field.innerHTML='';
+    reactScore=0; reactLeft=20; $('reactScore').textContent=0; $('reactTime').textContent=20;
+    $('reactBtn').disabled=true;
+    reactSpawn=setInterval(()=>{
+      const h=document.createElement('div'); h.className='react-target';
+      h.textContent=pick(['❤️','💖','💗','💕']);
+      h.style.left=randi(5,85)+'%'; h.style.top=randi(5,80)+'%';
+      const life=setTimeout(()=>h.remove(),1100);
+      h.onclick=(e)=>{ e.stopPropagation(); clearTimeout(life); h.remove(); reactScore++; $('reactScore').textContent=reactScore; Sound.pop(1+reactScore*0.02); FX.hearts(e.clientX,e.clientY,8); };
+      field.appendChild(h);
+    },520);
+    reactT=setInterval(()=>{
+      reactLeft--; $('reactTime').textContent=reactLeft;
+      if(reactLeft<=0){
+        clearInterval(reactT); clearInterval(reactSpawn); reactT=null; reactSpawn=null;
+        field.innerHTML=''; $('reactBtn').disabled=false;
+        const msg = reactScore>=25?'Ты огонь! 🔥':reactScore>=12?'Отлично, сердечки довольны 💕':'Попробуй ещё раз 😘';
+        field.innerHTML=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#a01343;text-align:center;padding:16px">Итог: ${reactScore} ❤️<br>${msg}</div>`;
+        Sound.win(); if(reactScore>=12) FX.confetti(innerWidth/2,innerHeight/2,80);
+      }
+    },1000);
+  }
+
+  function kiss(){
+    const f=$('kissFlash'); f.style.opacity=1; setTimeout(()=>f.style.opacity=0,300);
+    for(let i=0;i<6;i++){
+      const e=document.createElement('div'); e.className='kiss-emoji'; e.textContent=pick(['😘','💋','💕']);
+      e.style.left=randi(20,80)+'%'; e.style.top=randi(40,70)+'%'; e.style.animationDelay=(i*0.08)+'s';
+      document.body.appendChild(e); setTimeout(()=>e.remove(),1500);
+    }
+    Sound.chime([659,784,988]); FX.hearts(innerWidth/2,innerHeight/2,50); Voice.speak('Поцелуй для тебя');
+  }
+
+  /* публичный API */
+  return {
+    go, compliment, favCompliment, delFav, joke,
+    showReason:randomReason, randomReason, toggleAllReasons,
+    buildReasons, openLightbox, closeLightbox,
+    openLetter, closeLetter, fortune, hug,
+    toggleSoundSwitch, toggleGameSound, toggleMotion, toggleVoice, toggleTrail,
+    syncSettings, resetProgress,
+    togglePlay, nextTrack, prevTrack, switchGame,
+    startCatch, openGame, closeGame,
+    startMemory, answerQuiz, startQuiz,
+    avatarClick,
+    calcLove, addWish, tod, spinWheel, quote, poem, startWords, startReact, kiss,
+    init
+  };
+})();
+
+/* старт */
+window.addEventListener('DOMContentLoaded', App.init);
+</script>
+</body>
+</html>
