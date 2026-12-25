@@ -113,6 +113,8 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
   }
   .timer b{font-size:16px;display:block;margin-top:3px;color:#a01343}
+  .timer-sub{display:block;margin-top:9px;font-size:12.5px;font-weight:600;color:#9a2c5c;opacity:.92}
+  .timer-sub b{display:inline;font-size:12.5px;color:#9a2c5c}
 
   .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
   .btn{
@@ -236,8 +238,9 @@
     <p class="compliment" id="compliment"><span id="complimentText"></span><span class="caret" id="caret"></span></p>
 
     <div class="timer" id="timer">
-      ❤️ Мы вместе уже:
+      💞 Мы вместе уже:
       <b id="time">загружаю…</b>
+      <span class="timer-sub">🌱 Знакомы с 29 ноября: <b id="timeMet">…</b></span>
     </div>
 
     <div class="btns">
@@ -296,7 +299,8 @@
    =================================================================== */
 const CONFIG = {
   herName: "красивая",                 // как её назвать в заголовке
-  startDate: "2024-01-01T00:00:00",    // ДАТА НАЧАЛА ОТНОШЕНИЙ (гггг-мм-дд)
+  metDate: "2026-11-29T00:00:00",      // ДАТА ЗНАКОМСТВА (гггг-мм-дд)
+  startDate: "2026-12-13T00:00:00",    // ДАТА НАЧАЛА ОТНОШЕНИЙ (гггг-мм-дд)
   avatar: "💖",                         // эмодзи аватара (или 📷 если захочешь фото)
   letter: [
     "Моя хорошая,",
@@ -749,10 +753,10 @@ document.getElementById('letterOverlay').addEventListener('click',e=>{
 /* ===================================================================
    8.  ТАЙМЕР ОТНОШЕНИЙ
    =================================================================== */
+const metDate=new Date(CONFIG.metDate);
 const startDate=new Date(CONFIG.startDate);
-function updateTimer(){
-  const now=new Date();
-  let diff=Math.max(0, now-startDate);
+function fmt(diff){
+  diff=Math.max(0,diff);
   const mins=Math.floor(diff/60000)%60;
   const hours=Math.floor(diff/3600000)%24;
   const daysTotal=Math.floor(diff/86400000);
@@ -762,8 +766,13 @@ function updateTimer(){
   let t='';
   if(years) t+=years+' г. ';
   if(months||years) t+=months+' мес. ';
-  t+=days+' д. ';
-  document.getElementById('time').textContent=`${t} ${hours} ч. ${mins} мин.`;
+  t+=days+' д.';
+  return `${t} ${hours} ч. ${mins} мин.`;
+}
+function updateTimer(){
+  const now=new Date();
+  document.getElementById('time').textContent=fmt(now-startDate);
+  document.getElementById('timeMet').textContent=fmt(now-metDate);
 }
 updateTimer(); setInterval(updateTimer,30000);
 
